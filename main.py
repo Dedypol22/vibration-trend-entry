@@ -20,7 +20,7 @@ def C(t,v):
   j=max(B(t,t[k]+14,k),k+4);z=sorted(y[k:j]);h=len(z)//2;return(z[h]if len(z)%2 else(z[h-1]+z[h])/2),z[h//2]
  def hit(k,md):
   if t[k-1]-t[0]<10:return 0
-  if md:return P[k]>m1+th and P[k+1]>m1+th
+  if md:return P[k]>m1+th<P[k+1]
   a,b=W(k),W(k+1);return a[0]>m1+th<b[0]and a[1]>m1+.3*th<b[1]
  def scan(km,md):
   k=km;st=max(1,n//1500)
@@ -62,7 +62,7 @@ def C(t,v):
    for i in E[1:]:
     if i-cl[-1][-1]<=3 and t[i]-t[cl[-1][-1]]<=4:cl[-1].append(i)
     else:cl.append([i])
-   cm=lambda c:(lambda z:z[-2]if len(z)>1 else-9)(sorted(y[i]for i in c))
+   cm=lambda c:sorted(y[i]for i in c)[-2]if len(c)>1 else-9
    E=max(cl,key=cm);em=max(y[i]for i in E);emr=min(em,cm(E)+.2)
    rg=any(c is not E and len(c)>=2 and max(y[i]for i in c)>=emr-.15*D for c in cl)
    if D>=.12 and not rg and len(E)>=3 and t[E[-1]]-t[E[0]]>=1 and n-1-E[-1]>=3 and M(y[E[-1]+1:])<=m1+.55*D:
@@ -70,8 +70,8 @@ def C(t,v):
     if t[E[0]]-t[E[0]-1]>=3 and t[eh[-1]]-t[eh[0]]<=1.8 and y[E[0]]>=em-.15*(em-m1)and y[E[0]]>y[E[-1]]+.3*D:return-1,E[-1]+1
     return 2,OJ(m1+.5*D,m1+.4*D,E[0]-2)
   if pm>=Dm:
-   wj=[y[i]for i in range(k,n)if tk+12<=t[i]<=tk+30]
-   if len(wj)>=3 and M(wj)<=m1+th or sum(y[i]>m1+th for i in range(k,n))<.6*(n-k):return-1,B(t,tk+30)
+   wj=y[B(t,tk+12,k):B(t,tk+30,k)]
+   if len(wj)>=3 and M(wj)<=m1+th or sum(x>m1+th for x in y[k:])<.6*(n-k):return-1,B(t,tk+30)
    m=max(4,min(8,(n-k)//3));q8=(n-k)//m;D8=[];V8=[]
    for i in range(m):
     a=k+i*q8;b=a+q8 if i<m-1 else n;z=sorted(y[a:b]);D8.append(sum(t[a:b])/(b-a)-tk);V8.append(sum(z[2:-2])/(len(z)-4)if len(z)>=7 else M(z))
@@ -80,7 +80,6 @@ def C(t,v):
     pl=M(z)-m1;jb,xb=CX(m1+pl+.05,k+1)
     if jb<len(P)-1:
      sl=(P[min(jb+3,n-5)]-P[jb])/((t[min(jb+5,n-1)]-t[jb+2])or 1);xp=max(xb-tk-(.05/sl if sl>0 else 0),0)
-    else:xp=BF(D8,[v-pl for v in W])
    gm=sum(W)/m;su=[(d,v)for d,v in zip(D8,W)if d>=15];bd=sum(d for d,v in su)/(len(su)or 1);bt2=sum((d-bd)*(v-gm)for d,v in su)/(sum((d-bd)**2 for d,v in su)or 1)
    if p3-p1>=.35*p3m and p3-p2>=.12*p3m and bt2>.3*p3m/(t[-1]-tk):
     c1=M(t[k:k+r])-tk;c2=M(t[k+r:k+2*r])-tk;c3=M(t[k+2*r:])-tk
