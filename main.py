@@ -46,17 +46,17 @@ def C(t,v):
   if p3-p1>=.35*w and p3-p2>=.12*w:
    def X(lv):
     j=i
-    while j>1 and(R[j-1]>m+lv or R[j-2]>m+lv):j-=1
+    while j>1 and(R[j-1]>m+.6*lv or R[j-2]>m+.6*lv):j-=1
     while j<n-5 and R[j]<=m+lv:j+=1
     return t[j+1]+(m+lv-R[j-1])/(R[j]-R[j-1]or 1)*(t[j+2]-t[j+1])if j>0 else t[0]
    z=R[i:i+8];pl=M(z)-m
-   if u>.3*w and p3-p2>=p2-p1:o=X(h)-(X(2.5*h)-X(h))/1.5
+   if u>.32*w and p3-p2>=1.3*(p2-p1):o=X(h)-(X(2.5*h)-X(h))/1.5
    elif pl>.07 and max(z)-min(z)<.02:
     j=i
     while j<n-5 and R[j]<=m+pl+.05:j+=1
     sl=(R[min(j+3,n-5)]-R[j])/((t[min(j+5,n-1)]-t[j+2])or 1);o=(t[j+1]+t[j+2])/2-(.05/sl if sl>0 else 0)
    else:
-    X=[t[j+2]for j in range(i,n-4)];U=[max(R[j]-m,.002)for j in range(i,n-4)];c=len(X);nb=min(8,c);B=[(M(X[b*c//nb:(b+1)*c//nb]),M(U[b*c//nb:(b+1)*c//nb]))for b in range(nb)];X,U=zip(*B);o,s=F(1)
+    c=n-i;nb=min(8,c);B=[(sum(t[i+b*c//nb:i+(b+1)*c//nb])/((b+1)*c//nb-b*c//nb),max(M(y[i+b*c//nb:i+(b+1)*c//nb])-m,.002))for b in range(nb)];X,U=zip(*B);o,s=F(1)
     for p in(.5,2):
      o2,s2=F(p)
      if s2<.75*s and t[i]-35<=o2<=t[i]+5:o,s=o2,s2
