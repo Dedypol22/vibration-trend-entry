@@ -9,7 +9,7 @@ def C(t,v):
   u=[j for j in range(n)if y[j]>s[i]];l=[j for j in range(n)if y[j]<=s[i]]
   if len(u)>5 and(i<3 or M(s[i+1:])-M(s[:i+1])>=.85 or u[2]<l[len(l)//2]<=u[-4]):t=[t[j]for j in u];y=[y[j]for j in u];n=len(u);break
  if n<15 or t[-1]-t[0]<14:return 4,None
- d=[b-a for a,b in zip(y,y[1:])];e=M(d);h=max(.05,1.78*M([abs(x-e)for x in d]));m=M(y[:max(6,sum(x<t[0]+14 for x in t))]);R=[M(y[i:i+5])for i in range(n-4)];G=lambda a,b:sum(x>m+h for x in y[a:b]);q=0;k=6
+ d=[b-a for a,b in zip(y,y[1:])];e=M(d);h=max(.05,1.78*M([abs(x-e)for x in d]));hh=max(.06,h);m=M(y[:max(6,sum(x<t[0]+14 for x in t))]);R=[M(y[i:i+5])for i in range(n-4)];G=lambda a,b:sum(x>m+h for x in y[a:b]);q=0;k=6
  def X(v):
   j=i
   while j>1 and max(R[j-2:j])>m+.6*v:j-=1
@@ -27,14 +27,14 @@ def C(t,v):
   if D<.06:break
   r=(n-i)//3;p1,p2,p3=[M(y[i+j*r:i+j*r+r])for j in range(3)];e=M(y[-5:])-m
   if e<=.6*D:
-   E=[j for j in range(i,n)if y[j]>m+D/2];pk=max(range(i,n-4),key=lambda a:R[a]);W=[j for j in E if abs(t[j]-t[pk+2])<8];F=[j for j in W if y[j]>m+.7*D];x=max(y[j]for j in E)if E else 0
-   if D>=.12 and len(F)>1 and t[F[-1]]-t[F[0]]>=.5 and n-W[-1]>3 and M(y[W[-1]+1:])<=m+.55*D and max(R[:E[0]-4])<M([y[j]for j in F])-.5*h:
+   E=[j for j in range(i,n)if y[j]>m+D/2];pk=R.index(max(R[i:]),i);W=[j for j in E if abs(t[j]-t[pk+2])<8];F=[j for j in W if y[j]>m+.7*D];x=max(y[i:])
+   if D>=.12 and len(F)>1 and t[F[-1]]-t[F[0]]>=.5 and n-W[-1]>3 and M(y[W[-1]+1:])<=m+.55*D and max(R[:W[0]-4])<M([y[j]for j in F])-.5*h:
     eh=[j for j in E if y[j]>m+.5*(x-m)]
-    if t[E[0]]-t[E[0]-1]>=max(3,3*(t[-1]-t[0])/(n-1))and t[eh[-1]]-t[eh[0]]<=1.8 and y[eh[0]]>y[eh[-1]]+.3*D:k=W[-1]+1;continue
-    j=J(m+D/2,m+.4*D,E[0]-2);return 2,(t[j-1]+t[j])/2
+    if t[W[0]]-t[W[0]-1]>=max(3,3*(t[-1]-t[0])/(n-1))and t[eh[-1]]-t[eh[0]]<=1.8 and y[eh[0]]>y[eh[-1]]+.3*D:k=W[-1]+1;continue
+    j=J(m+D/2,m+.4*D,W[0]-2);return 2,(t[j-1]+t[j])/2
    k=W[-1]+1 if W else i+1;continue
   if min(R[i+3:i+16:3]or[R[-1]])<=m+h:k=i+10;continue
-  if e<max(.06,h):break
+  if e<hh:break
   if G(i,n)<.6*(n-i)or G(i+r,i+2*r)<.65*r:
    k=i+1
    while k<n-5 and R[k]>m+h:k+=1
@@ -46,8 +46,8 @@ def C(t,v):
    elif pl>.07 and max(z)-min(z)<.02:o=1.5*X(pl+.05)-.5*X(pl+.15)
    else:
     if u>.3*w:
-     c=n-i;nb=min(8,c);B=[(sum(t[a:b])/(b-a),max((sum(z[1:-1])/(len(z)-2)if len(z)>2 else z[-1])-m,.002))for b in range(nb)for a in[i+b*c//nb]for b in[i+(b+1)*c//nb]for z in[sorted(y[a:b])]];X,U=zip(*B)
-    else:X=[t[a+2]for a in range(i,n-4)];U=[max(R[a]-m,.002)for a in range(i,n-4)]
+     c=n-i;nb=min(8,c);B=[(sum(t[a:b])/(b-a),max(sum(z[1:-1]or z)/len(z[1:-1]or z)-m,.002))for b in range(nb)for a in[i+b*c//nb]for b in[i+(b+1)*c//nb]for z in[sorted(y[a:b])]];X,U=zip(*B)
+    else:X,U=zip(*[(t[a+2],max(R[a]-m,.002))for a in range(i,n-4)])
     o=0;s=9e9;v=len(X);x=sum(X);w2=sum(a*a for a in X)
     for p in(1,.5,2):
      z=[a**p for a in U];Z=sum(z);b=(v*sum(a*b for a,b in zip(X,z))-x*Z)/(v*w2-x*x or 1);a=(Z-b*x)/v;o2=-a/b;s2=sum((u2-max(a+b*c,0)**(1/p))**2 for u2,c in zip(U,X))
@@ -60,7 +60,7 @@ def C(t,v):
  while s>1 and(y[s-1]>m+h or y[s-2]>m+h):s-=1
  e2=G(s,n);f=s
  while f<n and y[f]<=m+h:f+=1
- if e2>1 and f<n and not(max(R[:f-4])>=M(y[s:])-h or t[f]-t[f-1]>=3 and y[-1]<y[f]-.3*(y[f]-m))and(e2<7 or t[-1]-t[s]<14):return 4,None
+ if e2>1 and f<n and M(y[s:])>m+hh and not(max(R[:f-4])>=M(y[s:])-h or t[f]-t[f-1]>=3 and y[-1]<y[f]-.3*(y[f]-m))and(e2<7 or t[-1]-t[s]<14):return 4,None
  return 3,None
 e=os.getenv;I=e("MAKEFUN_INPUT_DIR","/input");O=e("MAKEFUN_OUTPUT_DIR","/output");os.makedirs(O,exist_ok=1)
 for f in os.listdir(I):
