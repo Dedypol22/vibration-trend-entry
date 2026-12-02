@@ -1,5 +1,5 @@
 import json,os
-from math import log10,sqrt
+from math import log10,sqrt,exp
 from bisect import bisect_left as B,bisect_right as R
 def M(a):
  s=sorted(a);n=len(s);return s[n//2] if n%2 else(s[n//2-1]+s[n//2])/2
@@ -118,16 +118,12 @@ def C(t,v):
    for A1,A2,u1,u2,L,yy,wd in post:s+=wd*(yy-ba-a*A1-b*A2)**2
    if pw2>0:s+=10*ps/pw2
    if cn:
-    from math import exp
     for r in(.01,.02,.04,.08):
-     sx=sxx=0.;xs=[]
-     for A1,A2,u1,u2,L,yy,wd in post:
-      X=(exp(r*u2)-exp(r*u1))/(r*L)-(u2-u1)/L;xs.append(X);sx+=wd*X*(yy-ba);sxx+=wd*X*X
-     if sxx>0:
-      A=sx/sxx
-      if A>0:
-       se=sum(wd*(yy-ba-A*X)**2 for X,(A1,A2,u1,u2,L,yy,wd)in zip(xs,post))+(10*ps/pw2 if pw2>0 else 0)
-       if se<s:s=se;b=-9;a=A*r
+     xs=[(exp(r*u2)-exp(r*u1))/(r*L)-(u2-u1)/L for _,_,u1,u2,L,_,_ in post]
+     sx=sum(wd*X*(yy-ba)for X,(*_,yy,wd)in zip(xs,post));sxx=sum(wd*X*X for X,(*_,yy,wd)in zip(xs,post))
+     if sxx>0 and sx>0:
+      A=sx/sxx;se=sum(wd*(yy-ba-A*X)**2 for X,(*_,yy,wd)in zip(xs,post))+(10*ps/pw2 if pw2>0 else 0)
+      if se<s:s=se;b=-9;a=A*r
    return s,b,a
   best=bp=(1e18,(tc[k-1]+tc[k])/2,0,m1);olo=max(tc[3],tc[k]-30);ohi=min(tc[-1]-10,max(tc[k]+10,tc[jd]+15))
   for ba in bases:
