@@ -18,10 +18,10 @@ def C(t,v):
  k=6
  while t[k-1]-t[0]<10:k+=1
  k0=k
- while k0<n-6 and t[-1]-t[k0]>=14 and not R[k0]>m+h<R[k0+1]:k0+=1
+ while k0<n-6 and t[-1]-t[k0]>=14 and not(R[k0]>m+h<R[k0+1] and R[min(k0+10,n-5)]>m+h):k0+=1
  if k0<n-6 and t[-1]-t[k0]>=14:z=sorted(y[:k0]);a=k0//10;m=sum(z[a:k0-a])/(k0-2*a)
- for _ in range(8):
-  while k<n-6 and t[-1]-t[k]>=14 and not R[k]>m+h<R[k+1]:k+=1
+ for _ in range(16):
+  while k<n-6 and t[-1]-t[k]>=14 and not(R[k]>m+h<R[k+1] and(R[min(k+10,n-5)]>m+h or R[k]>m+2*h)):k+=1
   if k>=n-6 or t[-1]-t[k]<14:break
   i=k;D=max(R[i:])-m
   if D<.06:break
@@ -32,11 +32,12 @@ def C(t,v):
     if j-c[-1][-1]>3 or t[j]-t[c[-1][-1]]>4:c.append([])
     c[-1].append(j)
    E=max(c,key=lambda z:sorted(y[j]for j in z)[-2]if len(z)>1 else-9)if c else[];x=max(y[j]for j in E)if E else 0
-   if D>=.12 and len(E)>2 and t[E[-1]]-t[E[0]]>=1 and n-E[-1]>3 and M(y[E[-1]+1:])<=m+.55*D and all(z is E or len(z)<2 or max(y[j]for j in z)<x-.3*D for z in c):
-    if t[E[0]]-t[E[0]-1]>=max(3,3*mg) and t[E[-1]]-t[E[0]]<=3.5 and y[E[0]]>y[E[1]]+.1*D and M([y[j]for j in E[:len(E)//2]])>M([y[j]for j in E[len(E)//2:]])+.3*D:k=E[-1]+1;continue
+   if D>=.12 and len(E)>2 and t[E[-1]]-t[E[0]]>=1 and n-E[-1]>3 and M(y[E[-1]+1:])<=m+.55*D and max(R[:E[0]-4])<M([y[j]for j in E])-h and all(z is E or len(z)<2 or max(y[j]for j in z)<x-.3*D for z in c):
+    eh=[j for j in E if y[j]>m+.5*(x-m)]
+    if t[E[0]]-t[E[0]-1]>=max(3,3*mg) and t[eh[-1]]-t[eh[0]]<=1.8 and y[E[0]]>y[E[-1]]+.3*D and(len(eh)<2 or y[eh[1]]<y[eh[0]]-.12*(x-m)):k=E[-1]+1;continue
     j=J(m+.5*D,m+.4*D,max(1,E[0]-2));return 2,(t[j-1]+t[j])/2
    k=E[-1]+1 if E else i+1;continue
-  if R[min(i+10,n-5)]<=m+h:k=i+10;continue
+  if min(R[i+3:i+16:3]or[R[-1]])<=m+h:k=i+10;continue
   if e<max(.06,h):break
   if sum(x>m+h for x in y[i:])<.6*(n-i) or sum(x>m+h for x in y[i+r:i+2*r])<.65*r:
    k=i+1
@@ -56,10 +57,13 @@ def C(t,v):
     while j<n-5 and R[j]<=m+pl+.05:j+=1
     sl=(R[min(j+3,n-5)]-R[j])/((t[min(j+5,n-1)]-t[j+2])or 1);o=(t[j+1]+t[j+2])/2-(.05/sl if sl>0 else 0)
    else:
-    c=n-i;nb=min(8,c);B=[(sum(t[i+b*c//nb:i+(b+1)*c//nb])/((b+1)*c//nb-b*c//nb),max(M(y[i+b*c//nb:i+(b+1)*c//nb])-m,.002))for b in range(nb)];X,U=zip(*B);o,s=F(1)
+    if u>.3*w:
+     c=n-i;nb=min(8,c);B=[(sum(t[a:b])/(b-a),max((sum(z[1:-1])/(len(z)-2)if len(z)>2 else M(z))-m,.002))for b in range(nb)for a in[i+b*c//nb]for b in[i+(b+1)*c//nb]for z in[sorted(y[a:b])]];X,U=zip(*B)
+    else:X=[t[j+2]for j in range(i,n-4)];U=[max(R[j]-m,.002)for j in range(i,n-4)]
+    o,s=F(1)
     for p in(.5,2):
      o2,s2=F(p)
-     if s2<.75*s and t[i]-35<=o2<=t[i]+5:o,s=o2,s2
+     if s2<.75*s and t[i]-35<=o2<=t[i]+12:o,s=o2,s2
    return 0,max(t[0],min(o,t[-1]))
   j=J(m+.35*e,m+.5*e,max(1,i-3))
   if t[j-1]-t[0]<10:m+=e;k=j;continue
