@@ -20,7 +20,7 @@ def C(t,v):
   while k<n-6 and(t[k-1]-t[0]<10 or not(R[k]>m+h<R[k+1] and(R[min(k+10,n-5)]>m+h or R[k]>m+2*h))):k+=1
   if k>=n-6 or t[-1]-t[k]<14:break
   if not q:q=1;z=sorted(y[:k]);a=k//10;m=sum(z[a:k-a])/(k-2*a);k=6;continue
-  D=max(R[k:])-m;r=(n-k)//3;p1,p2,p3=[M(y[k+j*r:k+j*r+r])for j in range(3)];e=M(y[-5:])-m
+  D=max(R[k:])-m;r=(n-k)//3;A,B,F=[M(y[k+j*r:k+j*r+r])for j in range(3)];e=M(y[-5:])-m
   if e<=.6*D:
    E=[j for j in range(k,n)if y[j]>m+D/2];p=R.index(max(R[k:]),k);W=[j for j in E if abs(t[j]-t[p+2])<8];x=max(y[k:])
    if D>=.12 and M(y[W[-1]+1:])<=m+.55*D and max(R[:k])<M([y[j]for j in W if y[j]>m+.7*D])-.5*h:
@@ -33,16 +33,16 @@ def C(t,v):
    k+=1
    while k<n-5 and R[k]>m+h:k+=1
    continue
-  w=p3-m;u=p1-m
-  if p3-p1>=.35*w and p3-p2>=.12*w:
-   z=R[k:k+8];pl=M(z)-m
-   if u>.32*w and p3-p2>=1.3*(p2-p1):o=max(X(h)-(X(2.5*h)-X(h))/1.5,t[k])
-   elif pl>.07 and max(z)-min(z)<.02:o=1.5*X(pl+.05)-.5*X(pl+.15)
+  w=F-m;u=A-m
+  if F-A>=.35*w and F-B>=.12*w:
+   z=R[k:k+8];P=M(z)-m
+   if u>.32*w and F-B>=1.3*(B-A):o=max(X(h)-(X(2.5*h)-X(h))/1.5,t[k])
+   elif P>.07 and max(z)-min(z)<.02:o=1.5*X(P+.05)-.5*X(P+.15)
    else:
     X,U=zip(*[(t[a+2],max(R[a]-m,.002))for a in range(k,n-4)])
     for p in(1,.5,2):
-     z=[a**p for a in U];w=[a**(2-2*p)for a in U];S=sum(w);x=sum(a*b for a,b in zip(w,X));Z=sum(a*b for a,b in zip(w,z));b=(S*sum(a*b*c for a,b,c in zip(w,X,z))-x*Z)/(S*sum(a*b*b for a,b in zip(w,X))-x*x);a=(Z-b*x)/S;o2=-a/b;s2=sum((u2-max(a+b*c,0)**(1/p))**2 for u2,c in zip(U,X))
-     if p==1 or s2<.9*s and t[k]-35<=o2<=t[k]+12:o,s=o2,s2
+     z=[a**p for a in U];w=[a**(2-2*p)for a in U];S=sum(w);x=sum(a*b for a,b in zip(w,X));Z=sum(a*b for a,b in zip(w,z));b=(S*sum(a*b*c for a,b,c in zip(w,X,z))-x*Z)/(S*sum(a*b*b for a,b in zip(w,X))-x*x);a=(Z-b*x)/S;Q=-a/b;V=sum((u2-max(a+b*c,0)**(1/p))**2 for u2,c in zip(U,X))
+     if p==1 or V<.9*s and t[k]-35<=Q<=t[k]+12:o,s=Q,V
    return 0,max(t[0],o)
   j=J(m+.35*e,m+.5*e,k-3)
   if t[j-1]-t[0]<10:m+=e;k=j;continue
