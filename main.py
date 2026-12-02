@@ -22,10 +22,10 @@ def C(t,v):
   if not q:q=1;z=sorted(y[:k]);a=k//10;m=sum(z[a:k-a])/(k-2*a);k=6;continue
   D=max(R[k:])-m;r=(n-k)//3;p1,p2,p3=[M(y[k+j*r:k+j*r+r])for j in range(3)];e=M(y[-5:])-m
   if e<=.6*D:
-   E=[j for j in range(k,n)if y[j]>m+D/2];pk=R.index(max(R[k:]),k);W=[j for j in E if abs(t[j]-t[pk+2])<8];x=max(y[k:])
+   E=[j for j in range(k,n)if y[j]>m+D/2];p=R.index(max(R[k:]),k);W=[j for j in E if abs(t[j]-t[p+2])<8];x=max(y[k:])
    if D>=.12 and M(y[W[-1]+1:])<=m+.55*D and max(R[:k])<M([y[j]for j in W if y[j]>m+.7*D])-.5*h:
-    eh=[j for j in E if y[j]>(x+m)/2]
-    if t[W[0]]-t[W[0]-1]<3 or t[eh[-1]]-t[eh[0]]>1.8 or y[eh[0]]<=y[eh[-1]]+.3*D:j=J(m+D/2,m+.4*D,W[0]-2);return 2,(t[j-1]+t[j])/2
+    e=[j for j in E if y[j]>(x+m)/2]
+    if t[W[0]]-t[W[0]-1]<3 or t[e[-1]]-t[e[0]]>1.8 or y[e[0]]<=y[e[-1]]+.3*D:j=J(m+D/2,m+.4*D,W[0]-2);return 2,(t[j-1]+t[j])/2
    k=W[-1]+1;continue
   if min(R[k+3:k+16:3]or[R[-1]])<=m+h:k+=10;continue
   if e<max(.06,h):break
@@ -41,7 +41,7 @@ def C(t,v):
    else:
     X,U=zip(*[(t[a+2],max(R[a]-m,.002))for a in range(k,n-4)])
     for p in(1,.5,2):
-     z=[a**p for a in U];w3=[a**(2-2*p)for a in U];S=sum(w3);x=sum(a*b for a,b in zip(w3,X));Z=sum(a*b for a,b in zip(w3,z));b=(S*sum(a*b*c for a,b,c in zip(w3,X,z))-x*Z)/(S*sum(a*b*b for a,b in zip(w3,X))-x*x);a=(Z-b*x)/S;o2=-a/b;s2=sum((u2-max(a+b*c,0)**(1/p))**2 for u2,c in zip(U,X))
+     z=[a**p for a in U];w=[a**(2-2*p)for a in U];S=sum(w);x=sum(a*b for a,b in zip(w,X));Z=sum(a*b for a,b in zip(w,z));b=(S*sum(a*b*c for a,b,c in zip(w,X,z))-x*Z)/(S*sum(a*b*b for a,b in zip(w,X))-x*x);a=(Z-b*x)/S;o2=-a/b;s2=sum((u2-max(a+b*c,0)**(1/p))**2 for u2,c in zip(U,X))
      if p==1 or s2<.9*s and t[k]-35<=o2<=t[k]+12:o,s=o2,s2
    return 0,max(t[0],o)
   j=J(m+.35*e,m+.5*e,k-3)
@@ -49,9 +49,9 @@ def C(t,v):
   return 1,(t[j-1]+t[j])/2
  s=n-1
  while s>1 and max(y[s-2:s])>m+h:s-=1
- e2=sum(x>m+h for x in y[s:]);f=s
+ e=sum(x>m+h for x in y[s:]);f=s
  while y[f]<=m+h:f+=1
- if e2>1 and not(max(R[:f-4])>=M(y[s:])-h or t[f]-t[f-1]>=3 and y[-1]<y[f]-.3*(y[f]-m))and(e2<7 or t[-1]-t[s]<14):return 4,None
+ if e>1 and not(max(R[:f-4])>=M(y[s:])-h or t[f]-t[f-1]>=3 and y[-1]<y[f]-.3*(y[f]-m))and(e<7 or t[-1]-t[s]<14):return 4,None
  return 3,None
 e=os.getenv;I=e("MAKEFUN_INPUT_DIR","/input");O=e("MAKEFUN_OUTPUT_DIR","/output");os.makedirs(O,exist_ok=1)
 for f in os.listdir(I):
