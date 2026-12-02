@@ -62,7 +62,7 @@ def C(t,v):
    for i in E[1:]:
     if i-cl[-1][-1]<=3 and t[i]-t[cl[-1][-1]]<=4:cl[-1].append(i)
     else:cl.append([i])
-   cm=lambda c:(lambda z:z[-2]if len(z)>1 else z[0])(sorted(y[i]for i in c))
+   cm=lambda c:(lambda z:z[-2]if len(z)>1 else-9)(sorted(y[i]for i in c))
    E=max(cl,key=cm);em=max(y[i]for i in E);emr=min(em,cm(E)+.2)
    rg=any(c is not E and len(c)>=2 and max(y[i]for i in c)>=emr-.15*D for c in cl)
    if D>=.12 and not rg and len(E)>=3 and t[E[-1]]-t[E[0]]>=1 and len(E)/(E[-1]-E[0]+1)>=.5 and t[E[-1]]-t[E[0]]<=.7*(t[-1]-t[k])and n-1-E[-1]>=3 and M(y[E[-1]+1:])<=m1+.55*D:
@@ -71,7 +71,8 @@ def C(t,v):
     return"spike_recovery",OJ(m1+.5*D,m1+.4*D,E[0]-2,(t[E[0]-1]+t[E[0]])/2)
    if pe-m1<Dm:return
   if pe-m1>=Dm:
-   if sum(y[i]>m1+th for i in range(k,n))<.6*(n-k):return
+   wj=[y[i]for i in range(k,n)if t[k]+12<=t[i]<=t[k]+30]
+   if len(wj)>=3 and M(wj)<=m1+th or sum(y[i]>m1+th for i in range(k,n))<.6*(n-k):return"rescan",B(t,t[k]+30)
    m=max(4,min(8,(n-k)//3));q8=(n-k)//m;D8=[];V8=[]
    for i in range(m):
     a=k+i*q8;b=k+(i+1)*q8 if i<m-1 else n;z=sorted(y[a:b]);D8.append(sum(t[a:b])/(b-a)-t[k]);V8.append(sum(z[2:-2])/(len(z)-4)if len(z)>=7 else M(z))
@@ -109,10 +110,7 @@ def C(t,v):
   if M(z)>m1+Dm and sum(x>m1+th for x in z)>=.8*len(z):s=i
  if s<n:
   z=y[s:];e=sum(x>m1+th for x in z);fe=s+next(i for i,x in enumerate(z)if x>m1+th)
-  if s>=6 and t[s-1]-t[0]>=10 and e>=7 and t[-1]-t[s]>=14:
-   r=shape(s)
-   if r and r[0]!="rescan":return r[0],min(max(r[1],t[0]),t[-1])
-   return"no_change",None
+  if s>=6 and t[s-1]-t[0]>=10 and e>=7 and t[-1]-t[s]>=14:return"no_change",None
   if max(P[:fe-4])>=M(z)-th:return"no_change",None
   if t[fe]-t[fe-1]>=3 and y[-1]<y[fe]-.3*(y[fe]-m1):return"no_change",None
   if 2<=e<=6 or(e>=7 and t[-1]-t[s]<14):return"insufficient_data",None
