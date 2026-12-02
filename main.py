@@ -45,23 +45,26 @@ def C(t,v):
   D=max(M(y[i:i+3])for i in range(k,n-2))-m
   if D<h:break
   r=(n-k)//3;p=[M(y[k+i*r:k+i*r+r])for i in range(3)];e=M(y[-5:])-m
-  if e<=.55*D and p[2]-m<=.55*D and D>=.12:
-   j=J(m+.5*D,m+.4*D,k-2);E=[i for i in range(j,n)if y[i]>m+.4*D]
-   for a,b in zip(E,E[1:]):
-    if b-a>3or t[b]-t[a]>4:E=E[:E.index(b)];break
-   x=max(y[i]for i in E);R=[i for i in range(E[-1]+4,n)if y[i]>m+.4*D]
-   if len(E)>2and t[E[-1]]-t[E[0]]>=1and n-E[-1]>3and M(y[E[-1]+1:])<=m+.55*D and not(len(R)>1and max(y[i]for i in R)>=x-.3*D):
+  if e<=.55*D:
+   E=[i for i in range(k,n)if y[i]>m+.4*D];c=[[E[0]]]
+   for i in E[1:]:
+    if i-c[-1][-1]>3or t[i]-t[c[-1][-1]]>4:c.append([])
+    c[-1].append(i)
+   E=max(c,key=lambda z:sorted(y[i]for i in z)[-2]if len(z)>1else-9);x=max(y[i]for i in E)
+   if D>=.12and len(E)>2and t[E[-1]]-t[E[0]]>=1and n-E[-1]>3and M(y[E[-1]+1:])<=m+.55*D and all(z is E or len(z)<2or max(y[i]for i in z)<x-.3*D for z in c):
     eh=[i for i in E if y[i]>m+.5*(x-m)]
-    if t[j]-t[j-1]>=max(3,3*mg)and t[eh[-1]]-t[eh[0]]<=1.8and y[E[-1]]<y[E[0]]-.3*D and(len(eh)<2or y[eh[1]]<y[eh[0]]-.12*D):k=E[-1]+1;continue
-    return 2,(t[j-1]+t[j])/2
+    if t[E[0]]-t[E[0]-1]>=max(3,3*mg)and t[eh[-1]]-t[eh[0]]<=1.8and y[E[0]]>x-.15*(x-m)and y[E[0]]>y[E[-1]]+.3*D and(len(eh)<2or y[eh[1]]<y[eh[0]]-.12*(x-m)):k=E[-1]+1;continue
+    j=J(m+.5*D,m+.4*D,E[0]-2);return 2,(t[j-1]+t[j])/2
   if e>=h:
    if F(k,n)<.6*(n-k)or F(k+r,k+2*r)<.65*r or F(k+2*r,n)<.65*(n-k-2*r):k=B(t,t[k]+30);continue
-   m8=max(4,min(8,(n-k)//3));q8=(n-k)//m8;D8=[];V8=[]
-   for i in range(m8):
-    a=k+i*q8;b=a+q8 if i<m8-1else n;D8.append(sum(t[a:b])/(b-a)-t[k]);z=sorted(y[a:b]);V8.append(sum(z[1:-1])/(len(z)-2)if len(z)>4else M(z))
-   W=[v-m for v in V8]
    if p[2]-p[0]>=.35*(p[2]-m)and p[2]-p[1]>=.12*(p[2]-m):
-    xp=BF(D8,W)if mg>2else BF([t[i]-t[k]for i in range(k,n)],[y[i]-m for i in range(k,n)]);pl=0;z=P[k+1:k+9]
+    if mg>2or p[0]-m>.3*(p[2]-m):
+     m8=max(4,min(8,(n-k)//3));q8=(n-k)//m8;D8=[];V8=[]
+     for i in range(m8):
+      a=k+i*q8;b=a+q8 if i<m8-1else n;D8.append(sum(t[a:b])/(b-a)-t[k]);z=sorted(y[a:b]);V8.append(sum(z[1:-1])/(len(z)-2)if len(z)>4else M(z))
+     xp=BF(D8,[v-m for v in V8])
+    else:xp=BF([t[i+2]-t[k]for i in range(k,n-4)],[P[i]-m for i in range(k,n-4)])
+    pl=0;z=P[k+1:k+9]
     if M(z)>m+.09and max(z)-min(z)<.035and z[-1]-z[0]<.008:
      pl=M(z)-m;jb=k+1
      while jb<len(P)-1and not(P[jb]>m+pl+.05<P[jb+1]):jb+=1
@@ -69,7 +72,7 @@ def C(t,v):
       xb=(t[jb+1]+t[jb+2])/2;sl=(P[min(jb+3,n-5)]-P[jb])/((t[min(jb+5,n-1)]-t[jb+2])or 1);xp=max(xb-t[k]-(.05/sl if sl>0else 0),0)
     c=[M(t[k+i*r:k+i*r+r])-t[k]for i in range(3)];s2=((p[2]-m)**2-(p[0]-m)**2)/((c[2]-c[0])or 1)
     if s2>0and p[0]-m>.18*(p[2]-m)and(p[1]-m)**2>=.95*((p[0]-m)**2+s2*(c[1]-c[0])):xp=min(c[0]-(p[0]-m)**2/s2,3)
-    elif p[0]-m>.3*(p[2]-m)and mg<=2:
+    elif p[0]-m>.3*(p[2]-m)and mg<=2and p[1]-m<.5*(p[0]+p[2]-2*m):
      ep=max(.03,1.8*q);j=min(k+3,n-5)
      while j>0and(P[j]>m+ep or P[j-1]>m+ep):j-=1
      xa=t[j+2]+(m+ep-P[j])/(P[j+1]-P[j]or 1)*(t[j+3]-t[j+2])-t[k];l2=min(2.5*ep,.6*(p[2]-m));jb=j
