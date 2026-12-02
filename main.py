@@ -14,11 +14,11 @@ def C(t,v):
  if n<15 or t[-1]-t[0]<14:return"insufficient_data",None
  g={i for i in range(1,n-1)if abs(y[i]-y[i-1])>.3 and abs(y[i]-y[i+1])>.3 and abs(y[i+1]-y[i-1])<.2}
  t=[t[i]for i in range(n)if i not in g];y=[y[i]for i in range(n)if i not in g];n=len(t)
- d=[y[i+1]-y[i]for i in range(n-1)];md=M(d);q=M([abs(x-md)for x in d]);u=1.78*q;th=max(.045,u);Dm=max(.06,u)
- sp=t[-1]-t[0];w=min(max(12,.15*sp),25);bs=[y[i]for i in range(n)if t[i]<=t[0]+w];m1=M(bs)if len(bs)>=4 else M(y[:6])
+ d=[y[i+1]-y[i]for i in range(n-1)];md=M(d);q=M([abs(x-md)for x in d]);th=max(.045,1.78*q);Dm=max(.06,1.78*q)
+ bs=y[:B(t,t[0]+min(max(12,.15*(t[-1]-t[0])),25))];m1=M(bs)if len(bs)>=4 else M(y[:6])
  P=[sorted(y[i:i+5])[2]for i in range(n-4)]
  def W(k):
-  j=max(B(t,t[k]+14,k),min(n,k+4));z=sorted(y[k:j]);h=len(z)//2;return(z[h]if len(z)%2 else(z[h-1]+z[h])/2),z[h//2]
+  j=max(B(t,t[k]+14,k),k+4);z=sorted(y[k:j]);h=len(z)//2;return(z[h]if len(z)%2 else(z[h-1]+z[h])/2),z[h//2]
  def hit(k,md):
   if t[k-1]-t[0]<10:return 0
   if md:return P[k]>m1+th and P[k+1]>m1+th
@@ -30,11 +30,12 @@ def C(t,v):
     while k>km and hit(k-1,md):k-=1
     return k
    k+=st
- def OJ(a,b,j,f):
+ def OJ(a,b,j):
+  j0=j
   while j<n-2:
    if y[j]>a and M(y[j:j+3])>b:return(t[j-1]+t[j])/2
    j+=1
-  return f
+  return(t[j0-1]+t[j0])/2
  def CX(lv,j):
   while j<len(P)-1:
    if P[j]>lv and P[j+1]>lv:return j,(t[j+1]+t[j+2])/2
@@ -65,10 +66,10 @@ def C(t,v):
    cm=lambda c:(lambda z:z[-2]if len(z)>1 else-9)(sorted(y[i]for i in c))
    E=max(cl,key=cm);em=max(y[i]for i in E);emr=min(em,cm(E)+.2)
    rg=any(c is not E and len(c)>=2 and max(y[i]for i in c)>=emr-.15*D for c in cl)
-   if D>=.12 and not rg and len(E)>=3 and t[E[-1]]-t[E[0]]>=1 and len(E)/(E[-1]-E[0]+1)>=.5 and t[E[-1]]-t[E[0]]<=.7*(t[-1]-t[k])and n-1-E[-1]>=3 and M(y[E[-1]+1:])<=m1+.55*D:
-    h=len(E)//2;eh=[i for i in E if y[i]>m1+.5*(em-m1)]
-    if t[E[0]]-t[E[0]-1]>=3 and t[eh[-1]]-t[eh[0]]<=1.8 and y[E[0]]>=em-.15*(em-m1)and M([y[i]for i in E[:h]])>M([y[i]for i in E[h:]])+.3*D:return"rescan",E[-1]+1
-    return"spike_recovery",OJ(m1+.5*D,m1+.4*D,E[0]-2,(t[E[0]-1]+t[E[0]])/2)
+   if D>=.12 and not rg and len(E)>=3 and t[E[-1]]-t[E[0]]>=1 and n-1-E[-1]>=3 and M(y[E[-1]+1:])<=m1+.55*D:
+    eh=[i for i in E if y[i]>m1+.5*(em-m1)]
+    if t[E[0]]-t[E[0]-1]>=3 and t[eh[-1]]-t[eh[0]]<=1.8 and y[E[0]]>=em-.15*(em-m1)and y[E[0]]>y[E[-1]]+.3*D:return"rescan",E[-1]+1
+    return"spike_recovery",OJ(m1+.5*D,m1+.4*D,E[0]-2)
    if pe-m1<Dm:return
   if pe-m1>=Dm:
    wj=[y[i]for i in range(k,n)if t[k]+12<=t[i]<=t[k]+30]
@@ -92,7 +93,7 @@ def C(t,v):
      while j>0 and P[j]>m1+ep:j-=1
      xa=(t[j+1]+t[j+2])/2-t[k];l2=min(2.5*ep,.6*(p3-m1));jb,xb=CX(m1+l2,j);xp=xa-ep*(xb-t[k]-xa)/max(l2-ep,.01)
     return"sustained_rise",t[k]+min(max(xp,-40),30 if pl else 5)
-   return"step_stable",OJ(m1+.35*(pe-m1),m1+.5*(pe-m1),max(1,k-3),(t[k-1]+t[k])/2)
+   return"step_stable",OJ(m1+.35*(pe-m1),m1+.5*(pe-m1),max(1,k-3))
  k0=scan(6,0)or scan(6,1)
  if k0:
   z=sorted(y[:k0]);h=k0//10;m1=sum(z[h:k0-h])/(k0-2*h)
