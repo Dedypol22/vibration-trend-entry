@@ -13,9 +13,9 @@ def C(t,v):
  if n<15 or t[-1]-t[0]<14:return 4,None
  g={i for i in range(1,n-1)if abs(y[i]-y[i-1])>.3 and abs(y[i]-y[i+1])>.3 and abs(y[i+1]-y[i-1])<.2}
  t=[t[i]for i in range(n)if i not in g];y=[y[i]for i in range(n)if i not in g];n-=len(g)
- d=[y[i+1]-y[i]for i in range(n-1)];md=M(d);q=M([abs(x-md)for x in d]);th=max(.05,1.78*q);Dm=th
+ d=[y[i+1]-y[i]for i in range(n-1)];md=M(d);q=M([abs(x-md)for x in d]);th=max(.05,1.78*q)
  bs=y[:B(t,t[0]+min(max(12,.15*(t[-1]-t[0])),25))];m1=M(bs)if len(bs)>=4 else M(y[:6])
- P=[sorted(y[i:i+5])[2]for i in range(n-4)]
+ P=[M(y[i:i+5])for i in range(n-4)]
  def W(k):
   j=max(B(t,t[k]+14,k),k+4);z=sorted(y[k:j]);return M(z),z[len(z)//4]
  def hit(k,md):
@@ -56,7 +56,7 @@ def C(t,v):
   return xp
  def shape(k):
   tk=t[k];D=max(M(y[i:i+3])for i in range(k,n-2))-m1
-  if D<Dm:return
+  if D<th:return
   r=(n-k)//3;p1=M(y[k:k+r]);p2=M(y[k+r:k+2*r]);p3=M(y[k+2*r:]);pe=M(y[max(B(t,t[-1]-10),n-5):]);pm=pe-m1;p3m=p3-m1
   if pm<=.55*D:
    E=[i for i in range(k,n)if y[i]>m1+.5*D];cl=[[E[0]]]
@@ -70,7 +70,7 @@ def C(t,v):
     eh=[i for i in E if y[i]>m1+.5*(em-m1)]
     if t[E[0]]-t[E[0]-1]>=3 and t[eh[-1]]-t[eh[0]]<=1.8 and y[E[0]]>=em-.15*(em-m1)and y[E[0]]>y[E[-1]]+.3*D:return-1,E[-1]+1
     return 2,OJ(m1+.5*D,m1+.4*D,E[0]-2)
-  if pm>=Dm:
+  if pm>=th:
    wj=y[B(t,tk+12,k):B(t,tk+30,k)]
    if len(wj)>=3 and M(wj)<=m1+th or sum(x>m1+th for x in y[k:])<.6*(n-k):return-1,B(t,tk+30)
    m=max(4,min(8,(n-k)//3));q8=(n-k)//m;D8=[];V8=[]
@@ -106,7 +106,7 @@ def C(t,v):
  s=n
  for i in range(n-2,max(5,n-121),-1):
   z=y[i:]
-  if M(z)>m1+Dm and sum(x>m1+th for x in z)>=.8*len(z):s=i
+  if M(z)>m1+th and sum(x>m1+th for x in z)>=.8*len(z):s=i
  if s<n:
   z=y[s:];e=sum(x>m1+th for x in z);fe=s+next(i for i,x in enumerate(z)if x>m1+th)
   if s>=6 and t[s-1]-t[0]>=10 and e>=7 and t[-1]-t[s]>=14:return 3,None
