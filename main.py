@@ -42,7 +42,7 @@ def C(t,v):
     X,U=zip(*[(t[a+2],max(R[a]-m,.002))for a in range(k,n-4)])
     for p in(1,.5,2):
      z=[a**p for a in U];w=[a**(2-2*p)for a in U];S=sum(w);x=sum(a*b for a,b in zip(w,X));Z=sum(a*b for a,b in zip(w,z));b=(S*sum(a*b*c for a,b,c in zip(w,X,z))-x*Z)/(S*sum(a*b*b for a,b in zip(w,X))-x*x);a=(Z-b*x)/S;Q=-a/b;V=sum((u-max(a+b*c,0)**(1/p))**2 for u,c in zip(U,X))
-     if p==1 or V<.9*s and t[k]-35<=Q<=t[k]+12:o,s=Q,V
+     if p==1 or V<.9*s and Q>=t[k]-35:o,s=Q,V
    return 0,max(t[0],o)
   j=J(m+.35*e,m+.5*e,k-3)
   if t[j-1]-t[0]<10:m+=e;k=j;continue
