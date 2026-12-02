@@ -9,7 +9,7 @@ def C(t,v):
   th=s[i];L=[j for j in range(n)if y[j]<=th];U=[j for j in range(n)if y[j]>th]
   if len(U)<4:continue
   ut=[t[j]for j in U]
-  if len(L)<=3 or(M([y[j]for j in U])-M([y[j]for j in L])>=.85 and not(t[L[0]]<ut[0]and ut[-1]<t[L[-1]]))or(B(ut,t[L[len(L)//2]])>=.15*len(ut)and any(3<=B(ut,t[j])<=len(ut)-3 for j in L)):a=U;break
+  if len(L)<=3 or M([y[j]for j in U])-M([y[j]for j in L])>=.85 or(B(ut,t[L[len(L)//2]])>=.15*len(ut)and any(3<=B(ut,t[j])<=len(ut)-3 for j in L)):a=U;break
  t=[t[j]for j in a];y=[y[j]for j in a];n=len(t)
  if n<15 or t[-1]-t[0]<14:return"insufficient_data",None
  g={i for i in range(1,n-1)if abs(y[i]-y[i-1])>.3 and abs(y[i]-y[i+1])>.3 and abs(y[i+1]-y[i-1])<.2}
@@ -48,14 +48,14 @@ def C(t,v):
   w2=[u*u-(s3u/s2u)*u-s2u/m for u in U];sww=sum(w*w for w in w2)or 1;al=sum(w*v for w,v in zip(w2,W))/sww;bt=(suv-al*s3u)/s2u;g2=(sv-al*s2u)/m;sq2=sum((v-al*u*u-bt*u-g2)**2 for u,v in zip(U,W))
   if al>3*(sq2/m)**.5/sww**.5 and sq2<.75*sl2 and-35<=db-bt/(2*al)<=5:xp=db-bt/(2*al)
   be=1e18;xe=xp
-  for rr in(.02,.03,.04,.05,.065):
+  for rr in(.02,.03,.045,.065):
    X=[exp(rr*d)for d in D8];sx=sum(X);sxx=sum(x*x for x in X);sxv=sum(x*v for x,v in zip(X,W))
    ae=(m*sxv-sx*sv)/((m*sxx-sx*sx)or 1);bee=(sv-ae*sx)/m;se=sum((v-ae*x-bee)**2 for x,v in zip(X,W))
    if ae>0>bee and ae+bee>=-.08 and se<be:be=se;xe=log(-bee/ae)/rr
   if be<.85*min(sl2,sq2)and xe>=-35:xp=xe
   return xp
  def shape(k):
-  pk=max(P[k:]);pk3=max(sorted(y[i:i+3])[1]for i in range(k,n-2));D=max(pk,pk3)-m1
+  D=max(sorted(y[i:i+3])[1]for i in range(k,n-2))-m1
   if D<Dm:return
   r=(n-k)//3;p1=M(y[k:k+r]);p2=M(y[k+r:k+2*r]);p3=M(y[k+2*r:]);pe=M(y[max(B(t,t[-1]-10),n-5):])
   if pe-m1<=.55*D and p3<m1+.7*D:
