@@ -4,8 +4,8 @@ L="sustained_rise step_stable spike_recovery no_change insufficient_data".split(
 M=lambda a:sorted(a)[len(a)//2]
 def C(t,v):
  n=len(t);y=[log10(x)for x in v];s=sorted(y)
- i=max(range(n-1),key=lambda i:s[i+1]-s[i]);u=[j for j in range(n)if y[j]>s[i]]
- if s[i+1]-s[i]>=.17 and len(u)>5 and(i<3 or M(s[i+1:])-M(s[:i+1])>=.85 or any(y[j]<=s[i]for j in range(u[2]+1,n))):t=[t[j]for j in u];y=[y[j]for j in u];n=len(u)
+ i=max(range(n-1),key=lambda i:s[i+1]-s[i]);u=[j for j in range(n)if y[j]>s[i]];l=[j for j in range(n)if y[j]<=s[i]]
+ if s[i+1]-s[i]>=.17 and len(u)>5 and(i<3 or M(s[i+1:])-M(s[:i+1])>=.85 or u[2]<l[len(l)//2]<=u[-4]and l[len(l)//2]>u[len(u)*3//20]):t=[t[j]for j in u];y=[y[j]for j in u];n=len(u)
  if n<15 or t[-1]-t[0]<14:return 4,None
  t,y=zip(*[(t[j],y[j])for j in range(n)if j<1 or j>n-2 or abs(y[j]-y[j-1])<.3 or abs(y[j]-y[j+1])<.3 or abs(y[j+1]-y[j-1])>.2]);n=len(t)
  d=[b-a for a,b in zip(y,y[1:])];e=M(d);h=max(.05,1.78*M([abs(x-e)for x in d]))
@@ -27,12 +27,12 @@ def C(t,v):
   if D<.06:break
   r=(n-i)//3;p1=M(y[i:i+r]);p2=M(y[i+r:i+2*r]);p3=M(y[i+2*r:]);e=M(y[-5:])-m
   if e<=.6*D:
-   E=[j for j in range(i,n)if y[j]>m+.4*D];c=[[E[0]]]if E else[]
+   E=[j for j in range(i,n)if y[j]>m+.5*D];c=[[E[0]]]if E else[]
    for j in E[1:]:
     if j-c[-1][-1]>3 or t[j]-t[c[-1][-1]]>4:c.append([])
     c[-1].append(j)
    E=max(c,key=lambda z:sorted(y[j]for j in z)[-2]if len(z)>1 else-9)if c else[];x=max(y[j]for j in E)if E else 0
-   if D>=.12 and len(E)>2 and t[E[-1]]-t[E[0]]>=1 and n-E[-1]>3 and M(y[E[-1]+1:])<=m+.55*D and max(R[:E[0]-4])<M([y[j]for j in E])-h and all(z is E or len(z)<2 or max(y[j]for j in z)<x-.3*D for z in c):
+   if D>=.12 and len(E)>2 and t[E[-1]]-t[E[0]]>=1 and n-E[-1]>3 and M(y[E[-1]+1:])<=m+.55*D and max(R[:E[0]-4])<M([y[j]for j in E])-.5*h and all(z is E or len(z)<2 or sorted(y[j]for j in z)[-2]<x-.3*D for z in c):
     eh=[j for j in E if y[j]>m+.5*(x-m)]
     if t[E[0]]-t[E[0]-1]>=max(3,3*mg) and t[eh[-1]]-t[eh[0]]<=1.8 and y[E[0]]>y[E[-1]]+.3*D and(len(eh)<2 or y[eh[1]]<y[eh[0]]-.12*(x-m)):k=E[-1]+1;continue
     j=J(m+.5*D,m+.4*D,max(1,E[0]-2));return 2,(t[j-1]+t[j])/2
