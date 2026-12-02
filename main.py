@@ -6,7 +6,7 @@ def C(t,v):
  for g,i in sorted((s[i+1]-s[i],i)for i in range(n-1))[::-1][:3]:
   if g<.17:break
   u=[j for j in range(n)if y[j]>s[i]];l=[j for j in range(n)if y[j]<=s[i]]
-  if len(u)>5 and(M(s[i+1:])-M(s[:i+1])>=.85 or u[2]<l[len(l)//2]<=u[-4]):t=[t[j]for j in u];y=[y[j]for j in u];n=len(u);break
+  if len(u)>5 and(M(s[i+1:])-M(s[:i+1])>=.85 or u[2]<l[(i+1)//2]<=u[-4]):t=[t[j]for j in u];y=[y[j]for j in u];n=len(u);break
  if n<15 or t[-1]-t[0]<14:return 4,None
  d=[b-a for a,b in zip(y,y[1:])];e=M(d);h=max(.05,1.78*M([abs(x-e)for x in d]));m=M(y[:max(6,sum(x<t[0]+14 for x in t))]);R=[M(y[i:i+5])for i in range(n-4)];q=0;k=6
  def X(v):
