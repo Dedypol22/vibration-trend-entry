@@ -5,16 +5,14 @@ from statistics import median as M
 L="sustained_rise step_stable spike_recovery no_change insufficient_data".split()
 def C(t,v):
  n=len(t);y=[log10(x)for x in v];s=sorted(y);a=range(n)
- for g,i in sorted(((s[i+1]-s[i],i)for i in range(n-1)),reverse=True)[:3]:
+ for g,i in sorted((s[i+1]-s[i],i)for i in range(n-1))[::-1][:3]:
   if g<.17:break
-  th=s[i];L2=[j for j in range(n)if y[j]<=th];U=[j for j in range(n)if y[j]>th]
-  if len(U)<4:continue
-  ut=[t[j]for j in U]
-  if len(L2)<=3 or M([y[j]for j in U])-M([y[j]for j in L2])>=.85 or(B(ut,t[L2[len(L2)//2]])>=.15*len(ut)and any(3<=B(ut,t[j])<=len(ut)-3 for j in L2)):a=U;break
+  th=s[i];L2=[j for j in range(n)if y[j]<=th];U=[j for j in range(n)if y[j]>th];ut=[t[j]for j in U]
+  if len(U)>=4 and(len(L2)<=3 or M([y[j]for j in U])-M([y[j]for j in L2])>=.85 or(B(ut,t[L2[len(L2)//2]])>=.15*len(ut)and any(3<=B(ut,t[j])<=len(ut)-3 for j in L2))):a=U;break
  t=[t[j]for j in a];y=[y[j]for j in a];n=len(t)
  if n<15 or t[-1]-t[0]<14:return 4,None
  g={i for i in range(1,n-1)if abs(y[i]-y[i-1])>.3 and abs(y[i]-y[i+1])>.3 and abs(y[i+1]-y[i-1])<.2}
- t=[t[i]for i in range(n)if i not in g];y=[y[i]for i in range(n)if i not in g];n=len(t)
+ t=[t[i]for i in range(n)if i not in g];y=[y[i]for i in range(n)if i not in g];n-=len(g)
  d=[y[i+1]-y[i]for i in range(n-1)];md=M(d);q=M([abs(x-md)for x in d]);th=max(.045,1.78*q);Dm=max(.06,1.78*q)
  bs=y[:B(t,t[0]+min(max(12,.15*(t[-1]-t[0])),25))];m1=M(bs)if len(bs)>=4 else M(y[:6])
  P=[sorted(y[i:i+5])[2]for i in range(n-4)]
@@ -71,7 +69,6 @@ def C(t,v):
     eh=[i for i in E if y[i]>m1+.5*(em-m1)]
     if t[E[0]]-t[E[0]-1]>=3 and t[eh[-1]]-t[eh[0]]<=1.8 and y[E[0]]>=em-.15*(em-m1)and y[E[0]]>y[E[-1]]+.3*D:return-1,E[-1]+1
     return 2,OJ(m1+.5*D,m1+.4*D,E[0]-2)
-   if pm<Dm:return
   if pm>=Dm:
    wj=[y[i]for i in range(k,n)if tk+12<=t[i]<=tk+30]
    if len(wj)>=3 and M(wj)<=m1+th or sum(y[i]>m1+th for i in range(k,n))<.6*(n-k):return-1,B(t,tk+30)
@@ -115,7 +112,7 @@ def C(t,v):
   if s>=6 and t[s-1]-t[0]>=10 and e>=7 and t[-1]-t[s]>=14:return 3,None
   if max(P[:fe-4])>=M(z)-th:return 3,None
   if t[fe]-t[fe-1]>=3 and y[-1]<y[fe]-.3*(y[fe]-m1):return 3,None
-  if 2<=e<=6 or(e>=7 and t[-1]-t[s]<14):return 4,None
+  if e<=6 or t[-1]-t[s]<14:return 4,None
  return 3,None
 e=os.environ.get;I=e("MAKEFUN_INPUT_DIR","/input");O=e("MAKEFUN_OUTPUT_DIR","/output")
 os.makedirs(O,exist_ok=True)
