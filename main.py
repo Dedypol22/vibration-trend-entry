@@ -12,7 +12,7 @@ def C(t,v):
  if n<15or t[-1]-t[0]<14:return 4,None
  g={i for i in range(1,n-1)if abs(y[i]-y[i-1])>.3and abs(y[i]-y[i+1])>.3and abs(y[i+1]-y[i-1])<.2}
  t=[t[i]for i in range(n)if i not in g];y=[y[i]for i in range(n)if i not in g];n-=len(g)
- d=[y[i+1]-y[i]for i in range(n-1)];q=M([abs(x-M(d))for x in d]);h=max(.05,1.78*q);mg=(t[-1]-t[0])/(n-1);m=M(y[:max(6,B(t,t[0]+12))]);P=[M(y[i:i+5])for i in range(n-4)]
+ d=[y[i+1]-y[i]for i in range(n-1)];md=M(d);q=M([abs(x-md)for x in d]);h=max(.05,1.78*q);mg=(t[-1]-t[0])/(n-1);m=M(y[:max(6,B(t,t[0]+12))]);P=[M(y[i:i+5])for i in range(n-4)]
  def W(k):
   j=max(B(t,t[k]+14,k),k+4);z=sorted(y[k:j:max(1,(j-k)//60)]);return M(z),z[len(z)//4]
  def H(k,md):
