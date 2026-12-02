@@ -14,7 +14,7 @@ def C(t,v):
   while j<n-5 and R[j]<=m+v:j+=1
   return t[j+2]
  def J(a,b,j):
-  while j<n-2 and(y[j]<=a or M(y[j:j+3])<=b):j+=1
+  while y[j]<=a or M(y[j:j+3])<=b:j+=1
   return j
  for _ in range(9):
   while k<n-6 and(t[k-1]-t[0]<10 or not(R[k]>m+h<R[k+1] and(R[min(k+10,n-5)]>m+h or R[k]>m+2*h))):k+=1
@@ -54,7 +54,7 @@ def C(t,v):
  s=n-1
  while s>1 and max(y[s-2:s])>m+h:s-=1
  e2=sum(x>m+h for x in y[s:]);f=s
- while f<n and y[f]<=m+h:f+=1
+ while y[f]<=m+h:f+=1
  if e2>1 and not(max(R[:f-4])>=M(y[s:])-h or t[f]-t[f-1]>=3 and y[-1]<y[f]-.3*(y[f]-m))and(e2<7 or t[-1]-t[s]<14):return 4,None
  return 3,None
 e=os.getenv;I=e("MAKEFUN_INPUT_DIR","/input");O=e("MAKEFUN_OUTPUT_DIR","/output");os.makedirs(O,exist_ok=1)
