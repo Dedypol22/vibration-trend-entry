@@ -33,7 +33,7 @@ def classify(t, v):
             ok = True
         elif M([y[j] for j in U]) - M([y[j] for j in L]) >= 0.85 and not surrounded:
             ok = True
-        else:
+        elif sum(1 for x in ut if x < t[L[len(L) // 2]]) >= 0.15 * len(U):
             for j in L:
                 b = bisect_left(ut, t[j])
                 a = len(ut) - bisect_right(ut, t[j])
@@ -91,18 +91,24 @@ def classify(t, v):
         return med, seg[m // 4]
 
     def scan(kmin, tier2):
+        def hit(k):
+            if tc[k - 1] - tc[0] < 10:
+                return False
+            if tier2:
+                return k + 1 < len(P5) and P5[k] > m1 + theta and P5[k + 1] > m1 + theta
+            w0, w1 = W(k), W(k + 1)
+            return (w0[0] > m1 + theta and w1[0] > m1 + theta
+                    and w0[1] > m1 + 0.3 * theta and w1[1] > m1 + 0.3 * theta)
+
         k = max(6, kmin)
+        step = max(1, n // 4000)
         while k < n and n - k >= 7 and tc[-1] - tc[k] >= 14:
-            if tc[k - 1] - tc[0] >= 10:
-                if tier2:
-                    if k + 1 < len(P5) and P5[k] > m1 + theta and P5[k + 1] > m1 + theta:
-                        return k
-                else:
-                    w0, w1 = W(k), W(k + 1)
-                    if (w0[0] > m1 + theta and w1[0] > m1 + theta
-                            and w0[1] > m1 + 0.3 * theta and w1[1] > m1 + 0.3 * theta):
-                        return k
-            k += 1
+            if hit(k):
+                for kk in range(max(6, k - step + 1, kmin), k):
+                    if hit(kk):
+                        return kk
+                return k
+            k += step
         return None
 
     def thirds(k):
@@ -124,75 +130,153 @@ def classify(t, v):
         return ps
 
     def rise_onset(k, p1, p3):
-        t0, t1 = tc[k], tc[-1]
-        bins = []
-        for i in range(8):
-            a = bisect_left(tc, t0 + i * (t1 - t0) / 8, k)
-            b = bisect_left(tc, t0 + (i + 1) * (t1 - t0) / 8, k) if i < 7 else n
-            if b > a:
-                seg = yc[a:b]
-                if len(seg) > 200:
-                    seg = seg[::(len(seg) + 99) // 100]
-                bins.append(((tc[a] + tc[b - 1]) / 2, M(seg)))
-        base = m1
-        early = [b for b in bins if b[1] <= m1 + 0.35 * (p3 - m1)]
-        if len(bins) >= 2 and bins[0][1] > m1 + 0.5 * theta and bins[1][1] - bins[0][1] <= 0.03:
-            base = bins[0][1]
-            early = [b for b in bins if b[1] > base + 0.03][:4]
-        if len(early) < 3:
-            early = bins[:3]
-            base = m1
-        onset = (tc[k - 1] + tc[k]) / 2
-        if len(early) >= 3:
-            # least squares quadratic y = A + B x + C x^2, x = t - tc[k]
-            xs = [b[0] - t0 for b in early]
-            ys = [b[1] for b in early]
-            s = [0.0] * 5
-            for x in xs:
-                p = 1.0
-                for i in range(5):
-                    s[i] += p
-                    p *= x
-            r = [sum(ys[i] * xs[i] ** j for i in range(len(xs))) for j in range(3)]
-            A = [[s[0], s[1], s[2], r[0]], [s[1], s[2], s[3], r[1]], [s[2], s[3], s[4], r[2]]]
-            ok = True
-            for c in range(3):
-                piv = max(range(c, 3), key=lambda rr: abs(A[rr][c]))
-                if abs(A[piv][c]) < 1e-12:
-                    ok = False
+        # grid-search onset for through-origin quadratic on bin medians;
+        # crossing estimator for concave (slowing) shapes
+        def crossing(base, eps, j0):
+            j = j0
+            while j + 3 < len(P5) and tc[j] <= tc[k] + 25:
+                if P5[j] > base + eps and P5[j + 3] > base + eps:
+                    return j
+                j += 1
+            return k
+
+        eps = max(0.04, 0.12 * (p3 - m1), 1.4 * sigma)
+        jd = crossing(m1, eps, max(0, k - 6))
+        bases = [m1]
+        if k >= 8:
+            srt = sorted(yc[:k])
+            tr = srt[k // 10:k - k // 10]
+            mb = sum(tr) / len(tr)
+        else:
+            mb = m1
+        if abs(mb - m1) > 0.015:
+            bases.append(mb)
+        pl_added = False
+        pl = W(k)[0]
+        if pl > m1 + theta:
+            jd2 = len(P5) - 1
+            for j in range(k, len(P5)):
+                if P5[j] > pl + 0.05:
+                    jd2 = j
                     break
-                A[c], A[piv] = A[piv], A[c]
-                for rr in range(c + 1, 3):
-                    f = A[rr][c] / A[c][c]
-                    for cc in range(c, 4):
-                        A[rr][cc] -= f * A[c][cc]
-            if ok:
-                sol = [0.0] * 3
-                for c in (2, 1, 0):
-                    sol[c] = (A[c][3] - sum(A[c][j] * sol[j] for j in range(c + 1, 3))) / A[c][c]
-                a0, b0, c0 = sol
-                cand = []
-                if b0 > 0 and c0 * (t1 - t0) / b0 > -0.2:
-                    disc = b0 * b0 - 4 * c0 * (a0 - base)
-                    if abs(c0) < 1e-9:
-                        cand = [(base - a0) / b0]
-                    elif disc >= 0:
-                        sq = math.sqrt(disc)
-                        cand = [(-b0 - sq) / (2 * c0), (-b0 + sq) / (2 * c0)]
-                    cand = [x for x in cand if -25 <= x <= xs[0] + 2]
-                if cand:
-                    onset = t0 + max(cand)
+            run = []
+            gap = 0
+            i = min(jd2 + 2, n - 1)
+            while i >= 0:
+                if abs(yc[i] - pl) <= 0.05:
+                    run.append(i)
+                    gap = 0
                 else:
-                    eps = max(0.035, 0.12 * (p3 - base))
-                    slope = max((p3 - p1) / max(t1 - t0, 1), 1e-6)
-                    j = max(0, k - 8)
-                    while j < len(P5) and tc[j] <= t0 + 30:
-                        if P5[j] > base + eps and j + 3 < len(P5) and P5[j + 3] > base + eps:
-                            corr = min(5, max(0, (P5[j] - base - eps) / slope))
-                            onset = tc[min(j + 2, n - 1)] - corr
-                            break
-                        j += 1
-        return min(max(onset, tc[k] - 25, tc[0]), tc[k] + 30, tc[-1])
+                    gap += 1
+                    if gap > 1:
+                        break
+                i -= 1
+            if len(run) >= 4 and tc[run[0]] - tc[run[-1]] >= 6:
+                seg_t = [tc[i] for i in run]
+                seg_y = [yc[i] for i in run]
+                mt = sum(seg_t) / len(seg_t)
+                my = sum(seg_y) / len(seg_y)
+                den = sum((t - mt) ** 2 for t in seg_t)
+                slope_pl = sum((t - mt) * (y - my) for t, y in zip(seg_t, seg_y)) / den if den > 0 else 0.0
+                j3 = min(jd2 + 6, len(P5) - 1)
+                post_slope = (P5[j3] - P5[jd2]) / max(tc[min(j3 + 2, n - 1)] - tc[min(jd2 + 2, n - 1)], 1.0)
+                if slope_pl <= 0.002 and post_slope > 0 and slope_pl <= 0.15 * post_slope:
+                    bases.append(pl)
+                    pl_added = True
+        lo = max(tc[0], tc[k] - 35)
+        bins = []
+        for wb in (6.0, 12.0) if tc[-1] - lo >= 70 else (max(3.5, (tc[-1] - lo) / 8),):
+            x = lo
+            while x < tc[-1]:
+                a = bisect_left(tc, x)
+                b = bisect_left(tc, x + wb)
+                if b > a:
+                    seg = yc[a:b]
+                    if len(seg) > 60:
+                        seg = seg[::(len(seg) + 29) // 30]
+                    bins.append((sum(seg) / len(seg), min(b - a, 10) / 2, x, x + wb))
+                x += wb
+
+        def fit(base, o, constr=True):
+            s = 0.0
+            pre_s = 0.0
+            pre_w = 0.0
+            S = [0.0] * 5
+            R = [0.0] * 2
+            post = []
+            pw = 12 if (pl_added and base == pl) else 25
+            for y, w, bs, e in bins:
+                if e <= o:
+                    if e > o - pw:
+                        pre_s += w * (y - base) ** 2
+                        pre_w += w
+                else:
+                    L = e - bs
+                    u1 = max(0.0, bs - o)
+                    u2 = e - o
+                    A1 = (u2 * u2 - u1 * u1) / (2 * L)
+                    A2 = (u2 ** 3 - u1 ** 3) / (3 * L)
+                    wd = w / (1.0 + (u1 + u2) / 36.0) ** 2
+                    post.append((A1, A2, y, wd))
+                    d = y - base
+                    S[2] += wd * A1 * A1
+                    S[3] += wd * A1 * A2
+                    S[4] += wd * A2 * A2
+                    R[0] += wd * A1 * d
+                    R[1] += wd * A2 * d
+            if len(post) < 3:
+                return 1e18, 0.0, 0.0
+            det = S[2] * S[4] - S[3] * S[3]
+            if abs(det) < 1e-12:
+                return 1e18, 0.0, 0.0
+            a = (R[0] * S[4] - R[1] * S[3]) / det
+            b = (S[2] * R[1] - S[3] * R[0]) / det
+            if constr and a < 0:
+                a = 0.0
+                b = max(0.0, R[1] / S[4]) if S[4] > 0 else 0.0
+            for A1, A2, y, wd in post:
+                s += wd * (y - base - a * A1 - b * A2) ** 2
+            if pre_w > 0:
+                s += 10 * pre_s / pre_w
+            return s, b, a
+
+        best = (1e18, (tc[k - 1] + tc[k]) / 2, 0.0, m1)
+        olo = max(tc[3], tc[k] - 30)
+        ohi = min(tc[-1] - 10, max(tc[k] + 10, tc[jd] + 15))
+        for base in bases:
+            o = olo
+            while o <= ohi:
+                v, b, a = fit(base, o)
+                if v < best[0]:
+                    best = (v, o, b, base)
+                o += 0.5
+        o = best[1]
+        for base in bases:
+            for do in (-0.25, 0.25):
+                v, b, a = fit(base, o + do)
+                if v < best[0]:
+                    best = (v, o + do, b, base)
+        if pl_added and best[3] != pl:
+            bp = (1e18, best[1], 0.0, pl)
+            o = olo
+            while o <= ohi:
+                v, b, a = fit(pl, o)
+                if v < bp[0]:
+                    bp = (v, o, b, pl)
+                o += 0.5
+            if bp[0] <= 1.3 * best[0]:
+                best = bp
+        onset = best[1]
+        if best[3] != pl and not pl_added and -5 <= tc[jd] - best[1] <= 15:
+            ofit = max(olo, tc[jd] - 2)
+            _, b2, a2 = fit(best[3], ofit, constr=False)
+            if b2 < 0:
+                # concave: crossing estimator with fit slope at crossing
+                tm = tc[min(jd + 2, n - 1)]
+                slope = a2 + 2 * b2 * max(tm - ofit, 0)
+                if slope > 0.002:
+                    onset = tm - min(10, max(0.02, m1 + eps - best[3]) / slope)
+        return min(max(onset, tc[0]), tc[-1])
 
     def shape(k):
         peak = max(P5[k:])
@@ -201,35 +285,43 @@ def classify(t, v):
         p1, p2, p3 = thirds(k)
         idx = bisect_left(tc, tc[-1] - 10)
         pend = M(yc[min(idx, n - 5):])
-        D = peak - m1
-        if pend - m1 <= 0.45 * D and p3 < peak - 0.3 * D:
-            Eall = [i for i in range(k, n) if yc[i] > m1 + 0.45 * D]
+        peak3 = max(M(yc[i:i + 3]) for i in range(k, n - 2)) if n - k >= 3 else peak
+        D = max(peak, peak3) - m1
+        if pend - m1 <= 0.5 * D and p3 < peak - 0.3 * D:
+            Eall = [i for i in range(k, n) if yc[i] > m1 + 0.5 * D]
             clusters = []
             for i in Eall:
-                if clusters and i - clusters[-1][-1] <= 3:
+                if clusters and i - clusters[-1][-1] <= 3 and tc[i] - tc[clusters[-1][-1]] <= 4:
                     clusters[-1].append(i)
                 else:
                     clusters.append([i])
             ip = k + P5[k:].index(peak)
             E = []
             extra = 0
+            regime = False
             for c in clusters:
                 if c[0] < ip + 5 and c[-1] >= ip:
                     E = c
                 else:
                     extra += len(c)
+                    if (len(c) >= 2 and tc[c[-1]] - tc[c[0]] >= 0.8
+                            and len(c) / (c[-1] - c[0] + 1) >= 0.7
+                            and M([yc[i] for i in c]) >= m1 + 0.6 * D):
+                        regime = True
             ver = False
-            if len(E) >= 3 and tc[E[-1]] - tc[E[0]] >= 1.5 and D >= 0.10:
+            if len(E) >= 3 and tc[E[-1]] - tc[E[0]] >= 1.0 and D >= 0.12 and not regime:
                 rec = yc[E[-1] + 1:]
-                if (len(rec) >= 3 and M(rec) <= m1 + 0.45 * D
+                if (len(rec) >= 3 and M(rec) <= m1 + 0.5 * D
                         and tc[E[-1]] - tc[E[0]] <= 0.7 * (tc[-1] - tc[k])
-                        and len(E) / (E[-1] - E[0] + 1) >= 0.55
-                        and extra <= max(5, 0.6 * len(E))):
+                        and len(E) / (E[-1] - E[0] + 1) >= 0.55):
                     ver = True
             if ver:
                 h = len(E) // 2
                 gap_before = E[0] > 0 and tc[E[0]] - tc[E[0] - 1] >= 3
-                if (gap_before and tc[E[-1]] - tc[E[0]] <= 6 and yc[E[0]] >= peak - 0.2 * D
+                emax = max(yc[i] for i in E)
+                ehalf = [i for i in E if yc[i] > m1 + 0.5 * (emax - m1)]
+                if (gap_before and tc[ehalf[-1]] - tc[ehalf[0]] <= 1.8
+                        and yc[E[0]] >= emax - 0.15 * (emax - m1)
                         and M([yc[i] for i in E[:h]]) > M([yc[i] for i in E[h:]]) + 0.3 * D):
                     return ("rescan", E[-1] + 1)
                 thr = m1 + 0.4 * D
@@ -246,7 +338,10 @@ def classify(t, v):
             half = sorted(yc[k + (n - k) // 2:])
             if frac < 0.65 or half[len(half) // 4] <= m1 + 0.4 * Dmin:
                 return None
-            if p3 - m1 >= Dmin and p3 - p1 >= 0.35 * (p3 - m1) and p3 - p2 >= 0.12 * (p3 - m1):
+            t90 = next((tc[i] for i in range(k, len(P5)) if P5[i] >= m1 + 0.9 * (p3 - m1)), tc[-1])
+            if (p3 - m1 >= Dmin and p3 - p1 >= 0.35 * (p3 - m1)
+                    and (p3 - p2 >= 0.12 * (p3 - m1)
+                         or (t90 - tc[k] >= 15 and pend > p2 + 0.08 * (p3 - m1)))):
                 return ("sustained_rise", rise_onset(k, p1, p3))
             onset = (tc[k - 1] + tc[k]) / 2
             for j in range(max(1, k - 5), n - 2):
@@ -300,11 +395,12 @@ def classify(t, v):
         if r is not None and r[0] != "rescan":
             return (r[0], min(max(r[1], t[0]), t[-1]))
         return ("no_change", None)
-    # exclusions
-    pre_peak = max(P5[:max(1, s - 4)]) if s >= 1 else m1
+    # exclusions (fe = first elevated reading of the suffix)
+    fe = s + next(i for i, x in enumerate(seg) if x > m1 + theta)
+    pre_peak = max(P5[:max(1, fe - 4)]) if fe >= 1 else m1
     if pre_peak >= M(seg) - theta:
         return ("no_change", None)
-    if s > 0 and tc[s] - tc[s - 1] >= 3 and yc[-1] < yc[s] - 0.3 * (yc[s] - m1):
+    if fe > 0 and tc[fe] - tc[fe - 1] >= 3 and yc[-1] < yc[fe] - 0.3 * (yc[fe] - m1):
         return ("no_change", None)
     if 2 <= e <= 6:
         return ("insufficient_data", None)
