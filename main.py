@@ -1,9 +1,8 @@
-import json,os
-from math import*
+import json,os,math
 L="sustained_rise step_stable spike_recovery no_change insufficient_data".split()
 M=lambda a:sorted(a)[len(a)//2]
 def C(t,v):
- n=len(t);y=[log10(x)for x in v];s=sorted(y)
+ n=len(t);y=[math.log10(x)for x in v];s=sorted(y)
  for g,i in sorted((s[i+1]-s[i],i)for i in range(n-1))[::-1][:3]:
   if g<.17:break
   u=[j for j in range(n)if y[j]>s[i]];l=[j for j in range(n)if y[j]<=s[i]]
@@ -19,7 +18,7 @@ def C(t,v):
   while j<n-2 and(y[j]<=a or M(y[j:j+3])<=b):j+=1
   return j
  for _ in range(9):
-  while k<n-6 and t[-1]-t[k]>=14 and(t[k-1]-t[0]<10 or not(R[k]>m+h<R[k+1] and(R[min(k+10,n-5)]>m+h or R[k]>m+2*h))):k+=1
+  while k<n-6 and(t[k-1]-t[0]<10 or not(R[k]>m+h<R[k+1] and(R[min(k+10,n-5)]>m+h or R[k]>m+2*h))):k+=1
   if k>=n-6 or t[-1]-t[k]<14:break
   i=k
   if not q:q=1;z=sorted(y[:i]);a=i//10;m=sum(z[a:i-a])/(i-2*a);k=6;continue
@@ -27,7 +26,7 @@ def C(t,v):
   r=(n-i)//3;p1,p2,p3=[M(y[i+j*r:i+j*r+r])for j in range(3)];e=M(y[-5:])-m
   if e<=.6*D:
    E=[j for j in range(i,n)if y[j]>m+D/2];pk=R.index(max(R[i:]),i);W=[j for j in E if abs(t[j]-t[pk+2])<8];F=[j for j in W if y[j]>m+.7*D];x=max(y[i:])
-   if D>=.12 and len(F)>1 and M(y[W[-1]+1:])<=m+.55*D and max(R[:W[0]-4])<M([y[j]for j in F])-.5*h:
+   if D>=.12 and F and M(y[W[-1]+1:])<=m+.55*D and max(R[:W[0]-4])<M([y[j]for j in F])-.5*h:
     eh=[j for j in E if y[j]>(x+m)/2]
     if t[W[0]]-t[W[0]-1]>=max(3,3*(t[-1]-t[0])/(n-1))and t[eh[-1]]-t[eh[0]]<=1.8 and y[eh[0]]>y[eh[-1]]+.3*D:k=W[-1]+1;continue
     j=J(m+D/2,m+.4*D,W[0]-2);return 2,(t[j-1]+t[j])/2
@@ -45,11 +44,11 @@ def C(t,v):
    elif pl>.07 and max(z)-min(z)<.02:o=1.5*X(pl+.05)-.5*X(pl+.15)
    else:
     if u>.3*w:
-     c=n-i;nb=min(8,c);B=[(sum(t[a:b])/(b-a),max(sum(z[1:-1]or z)/len(z[1:-1]or z)-m,.002))for b in range(nb)for a in[i+b*c//nb]for b in[i+(b+1)*c//nb]for z in[sorted(y[a:b])]];X,U=zip(*B)
+     c=n-i;nb=min(8,c);B=[(t[(a+b)//2],max(sum(z[1:-1]or z)/len(z[1:-1]or z)-m,.002))for b in range(nb)for a in[i+b*c//nb]for b in[i+(b+1)*c//nb]for z in[sorted(y[a:b])]];X,U=zip(*B)
     else:X,U=zip(*[(t[a+2],max(R[a]-m,.002))for a in range(i,n-4)])
     o=0;s=9e9;v=len(X);x=sum(X);w2=sum(a*a for a in X)
     for p in(1,.5,2):
-     z=[a**p for a in U];Z=sum(z);b=(v*sum(a*b for a,b in zip(X,z))-x*Z)/(v*w2-x*x or 1);a=(Z-b*x)/v;o2=-a/b;s2=sum((u2-max(a+b*c,0)**(1/p))**2 for u2,c in zip(U,X))
+     z=[a**p for a in U];Z=sum(z);b=(v*sum(a*b for a,b in zip(X,z))-x*Z)/(v*w2-x*x);a=(Z-b*x)/v;o2=-a/b;s2=sum((u2-max(a+b*c,0)**(1/p))**2 for u2,c in zip(U,X))
      if p==1 or s2<.75*s and t[i]-35<=o2<=t[i]+12:o,s=o2,s2
    return 0,max(t[0],min(o,t[-1]))
   j=J(m+.35*e,m+.5*e,i-3)
