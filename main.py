@@ -8,7 +8,7 @@ def C(t,v):
  for g,i in sorted((s[i+1]-s[i],i)for i in range(n-1))[::-1][:3]:
   if g<.17:break
   th=s[i];L2=[j for j in range(n)if y[j]<=th];U=[j for j in range(n)if y[j]>th];ut=[t[j]for j in U]
-  if len(U)>=4 and(len(L2)<=3 or M([y[j]for j in U])-M([y[j]for j in L2])>=.85 or(B(ut,t[L2[len(L2)//2]])>=.15*len(ut)and any(3<=B(ut,t[j])<=len(ut)-3 for j in L2))):a=U;break
+  if len(U)>=4 and(M([y[j]for j in U])-M([y[j]for j in L2])>=.85 or(B(ut,t[L2[len(L2)//2]])>=.15*len(ut)and any(3<=B(ut,t[j])<=len(ut)-3 for j in L2))):a=U;break
  t=[t[j]for j in a];y=[y[j]for j in a];n=len(t)
  if n<15 or t[-1]-t[0]<14:return 4,None
  g={i for i in range(1,n-1)if abs(y[i]-y[i-1])>.3 and abs(y[i]-y[i+1])>.3 and abs(y[i+1]-y[i-1])<.2}
@@ -45,7 +45,8 @@ def C(t,v):
   s2u=sum(u*u for u in U)or 1;s3u=sum(u**3 for u in U);suv=sum(u*v for u,v in Z)
   bt=suv/s2u;gm=sv/m;sl2=sum((v-bt*u-gm)**2 for u,v in Z);xp=db-gm/(bt or 1e-4)
   w2=[u*u-(s3u/s2u)*u-s2u/m for u in U];sww=sum(w*w for w in w2)or 1;al=sum(w*v for w,v in zip(w2,W))/sww;bt=(suv-al*s3u)/s2u;g2=(sv-al*s2u)/m;sq2=sum((v-al*u*u-bt*u-g2)**2 for u,v in Z)
-  if al>3*(sq2/m)**.5/sww**.5 and sq2<.75*sl2 and-35<=db-bt/(2*al)<=5:xp=db-bt/(2*al)
+  v=db-bt/(2*al)if al else 99
+  if al>3*(sq2/m)**.5/sww**.5 and sq2<.75*sl2 and-35<=v<=5:xp=v
   be=1e18;xe=xp
   for rr in(.02,.03,.045,.065):
    X=[exp(rr*d)for d in D8];sx=sum(X);sxx=sum(x*x for x in X);sxv=sum(x*v for x,v in zip(X,W))
@@ -65,7 +66,7 @@ def C(t,v):
    cm=lambda c:sorted(y[i]for i in c)[-2]if len(c)>1 else-9
    E=max(cl,key=cm);em=max(y[i]for i in E);emr=min(em,cm(E)+.2)
    rg=any(c is not E and len(c)>=2 and max(y[i]for i in c)>=emr-.15*D for c in cl)
-   if D>=.12 and not rg and len(E)>=3 and t[E[-1]]-t[E[0]]>=1 and n-1-E[-1]>=3 and M(y[E[-1]+1:])<=m1+.55*D:
+   if D>=.12 and not rg and len(E)>=3 and n-1-E[-1]>=3 and M(y[E[-1]+1:])<=m1+.55*D:
     eh=[i for i in E if y[i]>m1+.5*(em-m1)]
     if t[E[0]]-t[E[0]-1]>=3 and t[eh[-1]]-t[eh[0]]<=1.8 and y[E[0]]>=em-.15*(em-m1)and y[E[0]]>y[E[-1]]+.3*D:return-1,E[-1]+1
     return 2,OJ(m1+.5*D,m1+.4*D,E[0]-2)
@@ -74,7 +75,7 @@ def C(t,v):
    if len(wj)>=3 and M(wj)<=m1+th or sum(x>m1+th for x in y[k:])<.6*(n-k):return-1,B(t,tk+30)
    m=max(4,min(8,(n-k)//3));q8=(n-k)//m;D8=[];V8=[]
    for i in range(m):
-    a=k+i*q8;b=a+q8 if i<m-1 else n;z=sorted(y[a:b]);D8.append(sum(t[a:b])/(b-a)-tk);V8.append(sum(z[2:-2])/(len(z)-4)if len(z)>=7 else M(z))
+    a=k+i*q8;b=a+q8 if i<m-1 else n;D8.append(sum(t[a:b])/(b-a)-tk);V8.append(M(y[a:b]))
    W=[v-m1 for v in V8];xp=BF(D8,W);pl=0;z=P[k+1:k+9]
    if M(z)>m1+.03 and max(z)-min(z)<.035 and z[-1]-z[0]<.008:
     pl=M(z)-m1;jb,xb=CX(m1+pl+.05,k+1)
