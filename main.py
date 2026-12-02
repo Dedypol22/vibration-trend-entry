@@ -40,11 +40,10 @@ def C(t,v):
    elif pl>.07 and max(z)-min(z)<.02:o=1.5*X(pl+.05)-.5*X(pl+.15)
    else:
     X,U=zip(*[(t[a+2],max(R[a]-m,.002))for a in range(k,n-4)])
-    o=0;s=9e9
     for p in(1,.5,2):
      z=[a**p for a in U];w3=[a**(2-2*p)for a in U];S=sum(w3);x=sum(a*b for a,b in zip(w3,X));Z=sum(a*b for a,b in zip(w3,z));b=(S*sum(a*b*c for a,b,c in zip(w3,X,z))-x*Z)/(S*sum(a*b*b for a,b in zip(w3,X))-x*x);a=(Z-b*x)/S;o2=-a/b;s2=sum((u2-max(a+b*c,0)**(1/p))**2 for u2,c in zip(U,X))
      if p==1 or s2<.9*s and t[k]-35<=o2<=t[k]+12:o,s=o2,s2
-   return 0,max(t[0],min(o,t[-1]))
+   return 0,max(t[0],o)
   j=J(m+.35*e,m+.5*e,k-3)
   if t[j-1]-t[0]<10:m+=e;k=j;continue
   return 1,(t[j-1]+t[j])/2
