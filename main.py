@@ -24,18 +24,17 @@ def C(t,v):
   i=k
   if not q:q=1;z=sorted(y[:i]);a=i//10;m=sum(z[a:i-a])/(i-2*a);k=6;continue
   D=max(R[i:])-m
-  if D<.06:break
   r=(n-i)//3;p1,p2,p3=[M(y[i+j*r:i+j*r+r])for j in range(3)];e=M(y[-5:])-m
   if e<=.6*D:
    E=[j for j in range(i,n)if y[j]>m+D/2];pk=R.index(max(R[i:]),i);W=[j for j in E if abs(t[j]-t[pk+2])<8];F=[j for j in W if y[j]>m+.7*D];x=max(y[i:])
-   if D>=.12 and len(F)>1 and t[F[-1]]-t[F[0]]>=.5 and n-W[-1]>3 and M(y[W[-1]+1:])<=m+.55*D and max(R[:W[0]-4])<M([y[j]for j in F])-.5*h:
+   if D>=.12 and len(F)>1 and M(y[W[-1]+1:])<=m+.55*D and max(R[:W[0]-4])<M([y[j]for j in F])-.5*h:
     eh=[j for j in E if y[j]>m+.5*(x-m)]
     if t[W[0]]-t[W[0]-1]>=max(3,3*(t[-1]-t[0])/(n-1))and t[eh[-1]]-t[eh[0]]<=1.8 and y[eh[0]]>y[eh[-1]]+.3*D:k=W[-1]+1;continue
     j=J(m+D/2,m+.4*D,W[0]-2);return 2,(t[j-1]+t[j])/2
-   k=W[-1]+1 if W else i+1;continue
+   k=W[-1]+1;continue
   if min(R[i+3:i+16:3]or[R[-1]])<=m+h:k=i+10;continue
   if e<hh:break
-  if G(i,n)<.6*(n-i)or G(i+r,i+2*r)<.65*r:
+  if G(i+r,i+2*r)<.65*r:
    k=i+1
    while k<n-5 and R[k]>m+h:k+=1
    continue
@@ -60,10 +59,10 @@ def C(t,v):
  while s>1 and(y[s-1]>m+h or y[s-2]>m+h):s-=1
  e2=G(s,n);f=s
  while f<n and y[f]<=m+h:f+=1
- if e2>1 and f<n and M(y[s:])>m+hh and not(max(R[:f-4])>=M(y[s:])-h or t[f]-t[f-1]>=3 and y[-1]<y[f]-.3*(y[f]-m))and(e2<7 or t[-1]-t[s]<14):return 4,None
+ if e2>1 and not(max(R[:f-4])>=M(y[s:])-h or t[f]-t[f-1]>=3 and y[-1]<y[f]-.3*(y[f]-m))and(e2<7 or t[-1]-t[s]<14):return 4,None
  return 3,None
 e=os.getenv;I=e("MAKEFUN_INPUT_DIR","/input");O=e("MAKEFUN_OUTPUT_DIR","/output");os.makedirs(O,exist_ok=1)
 for f in os.listdir(I):
  try:r=C(*json.load(open(I+"/"+f)).values())
  except:r=3,None
- json.dump({"label":L[r[0]],"onset_time":r[1]},open(O+"/"+f[:-3]+".out","w"))
+ json.dump(dict(label=L[r[0]],onset_time=r[1]),open(O+"/"+f[:-3]+".out","w"))
