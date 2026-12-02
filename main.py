@@ -23,7 +23,7 @@ def C(t,v):
   D=max(R[k:])-m;r=(n-k)//3;p1,p2,p3=[M(y[k+j*r:k+j*r+r])for j in range(3)];e=M(y[-5:])-m
   if e<=.6*D:
    E=[j for j in range(k,n)if y[j]>m+D/2];pk=R.index(max(R[k:]),k);W=[j for j in E if abs(t[j]-t[pk+2])<8];F=[j for j in W if y[j]>m+.7*D];x=max(y[k:])
-   if D>=.12 and F and M(y[W[-1]+1:])<=m+.55*D and max(R[:k])<M([y[j]for j in F])-.5*h:
+   if D>=.12 and M(y[W[-1]+1:])<=m+.55*D and max(R[:k])<M([y[j]for j in F])-.5*h:
     eh=[j for j in E if y[j]>(x+m)/2]
     if t[W[0]]-t[W[0]-1]<3 or t[eh[-1]]-t[eh[0]]>1.8 or y[eh[0]]<=y[eh[-1]]+.3*D:j=J(m+D/2,m+.4*D,W[0]-2);return 2,(t[j-1]+t[j])/2
    k=W[-1]+1;continue
