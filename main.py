@@ -13,11 +13,11 @@ def C(t,v):
  if n<15 or t[-1]-t[0]<14:return 4,None
  g={i for i in range(1,n-1)if abs(y[i]-y[i-1])>.3 and abs(y[i]-y[i+1])>.3 and abs(y[i+1]-y[i-1])<.2}
  t=[t[i]for i in range(n)if i not in g];y=[y[i]for i in range(n)if i not in g];n-=len(g)
- d=[y[i+1]-y[i]for i in range(n-1)];md=M(d);q=M([abs(x-md)for x in d]);th=max(.045,1.78*q);Dm=max(.06,1.78*q)
+ d=[y[i+1]-y[i]for i in range(n-1)];md=M(d);q=M([abs(x-md)for x in d]);th=max(.05,1.78*q);Dm=th
  bs=y[:B(t,t[0]+min(max(12,.15*(t[-1]-t[0])),25))];m1=M(bs)if len(bs)>=4 else M(y[:6])
  P=[sorted(y[i:i+5])[2]for i in range(n-4)]
  def W(k):
-  j=max(B(t,t[k]+14,k),k+4);z=sorted(y[k:j]);h=len(z)//2;return(z[h]if len(z)%2 else(z[h-1]+z[h])/2),z[h//2]
+  j=max(B(t,t[k]+14,k),k+4);z=sorted(y[k:j]);return M(z),z[len(z)//4]
  def hit(k,md):
   if t[k-1]-t[0]<10:return 0
   if md:return P[k]>m1+th<P[k+1]
@@ -55,10 +55,10 @@ def C(t,v):
   if be<.85*min(sl2,sq2)and xe>=-35:xp=xe
   return xp
  def shape(k):
-  tk=t[k];D=max(sorted(y[i:i+3])[1]for i in range(k,n-2))-m1
+  tk=t[k];D=max(M(y[i:i+3])for i in range(k,n-2))-m1
   if D<Dm:return
   r=(n-k)//3;p1=M(y[k:k+r]);p2=M(y[k+r:k+2*r]);p3=M(y[k+2*r:]);pe=M(y[max(B(t,t[-1]-10),n-5):]);pm=pe-m1;p3m=p3-m1
-  if pm<=.55*D and p3<m1+.7*D:
+  if pm<=.55*D:
    E=[i for i in range(k,n)if y[i]>m1+.5*D];cl=[[E[0]]]
    for i in E[1:]:
     if i-cl[-1][-1]<=3 and t[i]-t[cl[-1][-1]]<=4:cl[-1].append(i)
