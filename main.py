@@ -33,15 +33,15 @@ def C(t,v):
    k+=1
    while k<n-5 and R[k]>m+h:k+=1
    continue
-  w=F-m;u=A-m
+  w=F-m
   if F-A>=.35*w and F-B>=.12*w:
    z=R[k:k+8];P=M(z)-m
-   if u>.32*w and F-B>=1.3*(B-A):o=max(X(h)-(X(2.5*h)-X(h))/1.5,t[k])
+   if A-m>.32*w and F-B>=1.3*(B-A):o=max(X(h)-(X(2.5*h)-X(h))/1.5,t[k])
    elif P>.07 and max(z)-min(z)<.02:o=1.5*X(P+.05)-.5*X(P+.15)
    else:
     X,U=zip(*[(t[a+2],max(R[a]-m,.002))for a in range(k,n-4)])
     for p in(1,.5,2):
-     z=[a**p for a in U];w=[a**(2-2*p)for a in U];S=sum(w);x=sum(a*b for a,b in zip(w,X));Z=sum(a*b for a,b in zip(w,z));b=(S*sum(a*b*c for a,b,c in zip(w,X,z))-x*Z)/(S*sum(a*b*b for a,b in zip(w,X))-x*x);a=(Z-b*x)/S;Q=-a/b;V=sum((u2-max(a+b*c,0)**(1/p))**2 for u2,c in zip(U,X))
+     z=[a**p for a in U];w=[a**(2-2*p)for a in U];S=sum(w);x=sum(a*b for a,b in zip(w,X));Z=sum(a*b for a,b in zip(w,z));b=(S*sum(a*b*c for a,b,c in zip(w,X,z))-x*Z)/(S*sum(a*b*b for a,b in zip(w,X))-x*x);a=(Z-b*x)/S;Q=-a/b;V=sum((u-max(a+b*c,0)**(1/p))**2 for u,c in zip(U,X))
      if p==1 or V<.9*s and t[k]-35<=Q<=t[k]+12:o,s=Q,V
    return 0,max(t[0],o)
   j=J(m+.35*e,m+.5*e,k-3)
