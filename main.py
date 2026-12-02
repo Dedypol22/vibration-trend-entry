@@ -17,7 +17,7 @@ def classify(t, v):
     act = list(range(n))
     tried = 0
     for g, i in gaps:
-        if g < 0.28 or tried >= 3:
+        if g < 0.17 or tried >= 3:
             break
         tried += 1
         thr = sy[i]
@@ -83,10 +83,12 @@ def classify(t, v):
             j = min(n, k + 4)
             while j > k and tc[j - 1] > tc[k] + 21:
                 j -= 1
-        seg = yc[k:j]
+        seg = sorted(yc[k:j])
         if len(seg) > 48:
             seg = seg[::(len(seg) + 23) // 24]
-        return M(seg)
+        m = len(seg)
+        med = seg[m // 2] if m % 2 else (seg[m // 2 - 1] + seg[m // 2]) / 2
+        return med, seg[m // 4]
 
     def scan(kmin, tier2):
         k = max(6, kmin)
@@ -95,8 +97,11 @@ def classify(t, v):
                 if tier2:
                     if k + 1 < len(P5) and P5[k] > m1 + theta and P5[k + 1] > m1 + theta:
                         return k
-                elif W(k) > m1 + theta and W(k + 1) > m1 + theta:
-                    return k
+                else:
+                    w0, w1 = W(k), W(k + 1)
+                    if (w0[0] > m1 + theta and w1[0] > m1 + theta
+                            and w0[1] > m1 + 0.3 * theta and w1[1] > m1 + 0.3 * theta):
+                        return k
             k += 1
         return None
 
@@ -129,9 +134,14 @@ def classify(t, v):
                 if len(seg) > 200:
                     seg = seg[::(len(seg) + 99) // 100]
                 bins.append(((tc[a] + tc[b - 1]) / 2, M(seg)))
+        base = m1
         early = [b for b in bins if b[1] <= m1 + 0.35 * (p3 - m1)]
+        if len(bins) >= 2 and bins[0][1] > m1 + 0.5 * theta and bins[1][1] - bins[0][1] <= 0.03:
+            base = bins[0][1]
+            early = [b for b in bins if b[1] > base + 0.03][:4]
         if len(early) < 3:
             early = bins[:3]
+            base = m1
         onset = (tc[k - 1] + tc[k]) / 2
         if len(early) >= 3:
             # least squares quadratic y = A + B x + C x^2, x = t - tc[k]
@@ -161,28 +171,28 @@ def classify(t, v):
                 for c in (2, 1, 0):
                     sol[c] = (A[c][3] - sum(A[c][j] * sol[j] for j in range(c + 1, 3))) / A[c][c]
                 a0, b0, c0 = sol
+                cand = []
                 if b0 > 0 and c0 * (t1 - t0) / b0 > -0.2:
-                    disc = b0 * b0 - 4 * c0 * (a0 - m1)
-                    cand = []
+                    disc = b0 * b0 - 4 * c0 * (a0 - base)
                     if abs(c0) < 1e-9:
-                        cand = [(m1 - a0) / b0]
+                        cand = [(base - a0) / b0]
                     elif disc >= 0:
                         sq = math.sqrt(disc)
                         cand = [(-b0 - sq) / (2 * c0), (-b0 + sq) / (2 * c0)]
-                    cand = [x for x in cand if -25 <= x <= 12]
-                    if cand:
-                        onset = t0 + min(cand, key=abs)
+                    cand = [x for x in cand if -25 <= x <= xs[0] + 2]
+                if cand:
+                    onset = t0 + max(cand)
                 else:
-                    eps = max(0.04, 0.12 * (p3 - m1))
+                    eps = max(0.035, 0.12 * (p3 - base))
                     slope = max((p3 - p1) / max(t1 - t0, 1), 1e-6)
                     j = max(0, k - 8)
-                    while j < len(P5) and tc[j] <= t0 + 15:
-                        if P5[j] > m1 + eps and j + 3 < len(P5) and P5[j + 3] > m1 + eps:
-                            corr = min(5, max(0, (P5[j] - m1 - eps) / slope))
+                    while j < len(P5) and tc[j] <= t0 + 30:
+                        if P5[j] > base + eps and j + 3 < len(P5) and P5[j + 3] > base + eps:
+                            corr = min(5, max(0, (P5[j] - base - eps) / slope))
                             onset = tc[min(j + 2, n - 1)] - corr
                             break
                         j += 1
-        return min(max(onset, tc[k] - 25, tc[0]), tc[k] + 12, tc[-1])
+        return min(max(onset, tc[k] - 25, tc[0]), tc[k] + 30, tc[-1])
 
     def shape(k):
         peak = max(P5[k:])
@@ -193,13 +203,28 @@ def classify(t, v):
         pend = M(yc[min(idx, n - 5):])
         D = peak - m1
         if pend - m1 <= 0.45 * D and p3 < peak - 0.3 * D:
-            E = [i for i in range(k, n) if yc[i] > m1 + 0.45 * D]
+            Eall = [i for i in range(k, n) if yc[i] > m1 + 0.45 * D]
+            clusters = []
+            for i in Eall:
+                if clusters and i - clusters[-1][-1] <= 3:
+                    clusters[-1].append(i)
+                else:
+                    clusters.append([i])
+            ip = k + P5[k:].index(peak)
+            E = []
+            extra = 0
+            for c in clusters:
+                if c[0] < ip + 5 and c[-1] >= ip:
+                    E = c
+                else:
+                    extra += len(c)
             ver = False
-            if len(E) >= 3 and tc[E[-1]] - tc[E[0]] >= 1.5:
+            if len(E) >= 3 and tc[E[-1]] - tc[E[0]] >= 1.5 and D >= 0.10:
                 rec = yc[E[-1] + 1:]
                 if (len(rec) >= 3 and M(rec) <= m1 + 0.45 * D
                         and tc[E[-1]] - tc[E[0]] <= 0.7 * (tc[-1] - tc[k])
-                        and len(E) / (E[-1] - E[0] + 1) >= 0.55):
+                        and len(E) / (E[-1] - E[0] + 1) >= 0.55
+                        and extra <= max(5, 0.6 * len(E))):
                     ver = True
             if ver:
                 h = len(E) // 2
@@ -217,6 +242,10 @@ def classify(t, v):
             if pend - m1 < Dmin:
                 return None
         if pend - m1 >= Dmin:
+            frac = sum(1 for i in range(k, n) if yc[i] > m1 + theta) / (n - k)
+            half = sorted(yc[k + (n - k) // 2:])
+            if frac < 0.65 or half[len(half) // 4] <= m1 + 0.4 * Dmin:
+                return None
             if p3 - m1 >= Dmin and p3 - p1 >= 0.35 * (p3 - m1) and p3 - p2 >= 0.12 * (p3 - m1):
                 return ("sustained_rise", rise_onset(k, p1, p3))
             onset = (tc[k - 1] + tc[k]) / 2
@@ -227,12 +256,19 @@ def classify(t, v):
             return ("step_stable", onset)
         return None
 
+    k0 = scan(6, False)
+    if k0 is None:
+        k0 = scan(6, True)
+    if k0 is not None:
+        m1 = M(yc[:k0])
     kmin = 6
     result = None
     for _ in range(4):
         k = scan(kmin, False)
         if k is None:
             k = scan(kmin, True)
+        if k is None and kmin == 6:
+            k = k0
         if k is None:
             break
         r = shape(k)
