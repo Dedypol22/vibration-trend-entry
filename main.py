@@ -6,7 +6,7 @@ def C(t,v):
  for g,i in sorted((s[i+1]-s[i],i)for i in range(n-1))[::-1][:3]:
   if g<.17:break
   u=[j for j in range(n)if y[j]>s[i]];l=[j for j in range(n)if y[j]<=s[i]]
-  if len(u)>5 and(i<3 or M(s[i+1:])-M(s[:i+1])>=.85 or u[2]<l[len(l)//2]<=u[-4]):t=[t[j]for j in u];y=[y[j]for j in u];n=len(u);break
+  if len(u)>5 and(M(s[i+1:])-M(s[:i+1])>=.85 or u[2]<l[len(l)//2]<=u[-4]):t=[t[j]for j in u];y=[y[j]for j in u];n=len(u);break
  if n<15 or t[-1]-t[0]<14:return 4,None
  d=[b-a for a,b in zip(y,y[1:])];e=M(d);h=max(.05,1.78*M([abs(x-e)for x in d]));m=M(y[:max(6,sum(x<t[0]+14 for x in t))]);R=[M(y[i:i+5])for i in range(n-4)];q=0;k=6
  def X(v):
@@ -25,7 +25,7 @@ def C(t,v):
    E=[j for j in range(k,n)if y[j]>m+D/2];pk=R.index(max(R[k:]),k);W=[j for j in E if abs(t[j]-t[pk+2])<8];F=[j for j in W if y[j]>m+.7*D];x=max(y[k:])
    if D>=.12 and F and M(y[W[-1]+1:])<=m+.55*D and max(R[:k])<M([y[j]for j in F])-.5*h:
     eh=[j for j in E if y[j]>(x+m)/2]
-    if t[W[0]]-t[W[0]-1]>=max(3,3*(t[-1]-t[0])/(n-1))and t[eh[-1]]-t[eh[0]]<=1.8 and y[eh[0]]>y[eh[-1]]+.3*D:k=W[-1]+1;continue
+    if t[W[0]]-t[W[0]-1]>=3 and t[eh[-1]]-t[eh[0]]<=1.8 and y[eh[0]]>y[eh[-1]]+.3*D:k=W[-1]+1;continue
     j=J(m+D/2,m+.4*D,W[0]-2);return 2,(t[j-1]+t[j])/2
    k=W[-1]+1;continue
   if min(R[k+3:k+16:3]or[R[-1]])<=m+h:k+=10;continue
